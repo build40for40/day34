@@ -46,9 +46,11 @@ A pun app that works with meeting notes, in the spirit of Granola. The brief's v
 Don't record architecture, design or tech choices here until the team has made them.
 
 - Pundora lives in this repo and Wrapsody stays in `build40for40/pundora`.
+- Both apps share one pun prompt, v0.3 of Nic's: `workers/api/src/prompt-v03.ts` in `build40for40/pundora`. Pundora uses `buildMeetingSystemPrompt()`. Change the pun rules there, never in a copy here.
+- Chilli runs 0 to 3 and defaults to 1.
 
 ## Still open
 
 - Form factor: desktop app, extension, plug-in or web page.
 - Where the meeting notes come from.
-- Whether to copy the pun engine from `build40for40/pundora` or start fresh.
+- How this repo calls the shared prompt: through the `pundora-api` Worker, or by importing it.
