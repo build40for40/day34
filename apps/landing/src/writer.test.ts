@@ -90,7 +90,7 @@ describe('when Claude refuses', () => {
       asked.push(hostname);
       if (hostname === 'api.anthropic.com') return reply({ stop_reason: 'refusal', stop_details: { category: 'general_harms' }, content: [] });
       const text = JSON.stringify({ said: 'the lease is leaking', pun: 'Hardly watertight.', funny: 4, thing: 'man' });
-      return reply({ output: [{ type: 'message', content: [{ type: 'output_text', text, annotations: [] }] }] });
+      return reply({ object: 'response', output: [{ type: 'message', content: [{ type: 'output_text', text, annotations: [] }] }] });
     });
     const request = { earlier: [], latest: ['A: the lease is leaking'], told: [] };
     for (let i = 0; i < 4; i++) {
