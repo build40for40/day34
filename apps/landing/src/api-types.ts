@@ -30,6 +30,8 @@ export interface PunRequest {
   latest: string[];
   /** Puns already told in this meeting. */
   told: string[];
+  /** Seconds since the last pun. The longer it is, the less fussy the box gets. */
+  quiet?: number;
 }
 
 export interface PunResponse {

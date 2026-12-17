@@ -18,7 +18,7 @@ export async function pun(request: Request, env: Env): Promise<Response> {
   checkRefusals();
   await limit(env.PUN_LIMITER, request);
   try {
-    return json({ joke: await findPun({ earlier, latest, told }, who) } satisfies PunResponse);
+    return json({ joke: await findPun({ earlier, latest, told, quiet: Number(body.quiet) || 0 }, who) } satisfies PunResponse);
   } catch (err) {
     return failed(err, 'Pun');
   }

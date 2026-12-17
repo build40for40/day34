@@ -97,7 +97,7 @@ describe('Ears', () => {
     const onJoke = vi.fn();
     const answers: ((joke: Joke | null) => void)[] = [];
     const box = new Ears({ onJoke, now: () => 0, ask: () => new Promise((done) => answers.push(done)) });
-    box.hearPart('I think that there is a leak in the roof.');
+    box.hearPart('I think that there is a leak in the roof');
     box.hearPart('I think that there is a leak in the roof garden');
     answers[0]!(joke);
     await settle();
@@ -128,6 +128,19 @@ describe('Ears', () => {
     await settle();
     expect(asked[1]?.latest).toHaveLength(3);
     expect(asked[1]?.earlier).toHaveLength(0);
+  });
+
+  it('says how long it has been since the last pun', async () => {
+    const { it: box, asked, pass } = ears([null, joke, null]);
+    box.hear(LINE, 'A');
+    await settle();
+    pass(26_000);
+    box.hear(QUOTED, 'A');
+    await settle();
+    box.ready();
+    box.hear(`${LINE} again`, 'A');
+    await settle();
+    expect(asked.map((request) => request.quiet)).toEqual([0, 26, 0]);
   });
 
   it('never asks again after a refusal', async () => {

@@ -23,6 +23,13 @@ describe('toJoke', () => {
     expect(quoteFrom('B: Fine, I will ring them.', latest)).toBe('Fine, I will ring them.');
   });
 
+  it('settles for less once it has been quiet for a while', () => {
+    const said = 'I will ring them';
+    expect(toJoke({ ...raw, said, funny: 2 }, latest, 20)).toBeNull();
+    expect(toJoke({ ...raw, said, funny: 2 }, latest, 60)).not.toBeNull();
+    expect(toJoke({ ...raw, said, funny: 1 }, latest, 600)).toBeNull();
+  });
+
   it('keeps the box shut for weak or missing puns', () => {
     const said = 'I will ring them';
     expect(toJoke({ ...raw, said, funny: 2 }, latest)).toBeNull();
