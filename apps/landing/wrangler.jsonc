@@ -24,6 +24,8 @@
     { "pattern": "pundora.com", "custom_domain": true },
     { "pattern": "www.pundora.com", "custom_domain": true }
   ],
+  // The pun writers are in America, so the Worker sits beside them. The page itself still comes from nearby.
+  "placement": { "region": "aws:us-east-1" },
   "workers_dev": true,
   "preview_urls": true,
   "observability": { "enabled": true }
