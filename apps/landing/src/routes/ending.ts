@@ -1,8 +1,8 @@
 import type { EndingResponse } from '../api-types';
-import { writeEnding } from '../claude';
+import { writeEnding } from '../writer';
 import type { Env } from '../env';
-import { HttpError, error, json, readJson } from '../http';
-import { claudeKey, isRecord, limit, lines } from '../lines';
+import { HttpError, json, readJson } from '../http';
+import { caller, checkRefusals, failed, isRecord, limit, lines } from '../lines';
 
 /** Half an hour of fast talking is about 35 KB. */
 const MAX_BODY_BYTES = 256 * 1024;
@@ -14,12 +14,12 @@ export async function ending(request: Request, env: Env): Promise<Response> {
   const told = lines(body.told, 'told', 100);
   if (!transcript.length) throw new HttpError(400, 'Nothing has been said yet.');
 
-  const key = claudeKey(env);
+  const who = await caller(request, env);
+  checkRefusals();
   await limit(env.SESSION_LIMITER, request);
   try {
-    return json((await writeEnding({ transcript, told }, key)) satisfies EndingResponse);
+    return json((await writeEnding({ transcript, told }, who)) satisfies EndingResponse);
   } catch (err) {
-    console.error('Ending failed', err instanceof Error ? err.name : typeof err);
-    return error(502, "The pun writer didn't answer. Try again.");
+    return failed(err, 'Ending');
   }
 }

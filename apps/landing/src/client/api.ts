@@ -1,5 +1,8 @@
 import type { ApiError, EndingRequest, EndingResponse, PunRequest, PunResponse, SessionResponse } from '../api-types';
 
+/** The pun writer said no. Asking again would only make it worse. */
+export class Refused extends Error {}
+
 async function post<Res>(route: string, body: unknown, signal?: AbortSignal): Promise<Res> {
   const response = await fetch(`${import.meta.env.BASE_URL}api/${route}`, {
     method: 'POST',
@@ -9,7 +12,8 @@ async function post<Res>(route: string, body: unknown, signal?: AbortSignal): Pr
   });
   if (!response.ok) {
     const failure = (await response.json().catch(() => null)) as ApiError | null;
-    throw new Error(failure?.error ?? 'Something broke on our side.');
+    const message = failure?.error ?? 'Something broke on our side.';
+    throw response.status === 422 ? new Refused(message) : new Error(message);
   }
   return (await response.json()) as Res;
 }

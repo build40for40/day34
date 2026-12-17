@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
-import { quoteFrom, toJoke } from './claude';
+import { quoteFrom, toJoke } from './writer';
 import type { Env } from './env';
+import { ENDING_PROMPT, LIVE_PROMPT } from './prompt';
 import worker from './worker';
 
 const latest = ["A: We can't sign the lease until the leak is fixed.", 'B: Fine, I will ring them.'];
@@ -19,6 +20,7 @@ describe('toJoke', () => {
   it('never puts words in anybody’s mouth', () => {
     expect(toJoke(raw, latest)).toBeNull();
     expect(quoteFrom('', latest)).toBeNull();
+    expect(quoteFrom('B: Fine, I will ring them.', latest)).toBe('Fine, I will ring them.');
   });
 
   it('keeps the box shut for weak or missing puns', () => {
@@ -26,6 +28,16 @@ describe('toJoke', () => {
     expect(toJoke({ ...raw, said, funny: 3 }, latest)).toBeNull();
     expect(toJoke({ ...raw, said, pun: '' }, latest)).toBeNull();
     expect(toJoke({ ...raw, said, funny: undefined }, latest)).toBeNull();
+  });
+});
+
+describe('the prompts', () => {
+  // Both of these got the live prompt refused, or risked it.
+  it.each([['live', LIVE_PROMPT], ['ending', ENDING_PROMPT]])('%s never asks for working to be written out', (_, prompt) => {
+    expect(prompt).not.toMatch(/`drafts`|on the page|scratchpad/i);
+    expect(prompt).not.toMatch(/makes you come|sexual meaning/);
+    expect(prompt).toContain('**1, dad joke.**');
+    expect(prompt).toContain('## Never');
   });
 });
 
@@ -53,14 +65,14 @@ describe('the Worker', () => {
   });
 
   it('limits each visitor', async () => {
-    expect((await call('pun', said, { ANTHROPIC_API_KEY: 'x', PUNS: 'true', PUN_LIMITER: deny })).status).toBe(429);
+    expect((await call('pun', said, { OPENAI_API_KEY: 'x', PUNS: 'true', PUN_LIMITER: deny })).status).toBe(429);
   });
 
-  it('never calls Claude while the puns are off', async () => {
+  it('never calls OpenAI while the puns are off', async () => {
     const fetched = vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('called'));
     for (const PUNS of [undefined, 'false']) {
-      expect((await call('pun', said, { ANTHROPIC_API_KEY: 'x', PUNS })).status).toBe(503);
-      expect((await call('ending', { transcript: ['A: hello'], told: [] }, { ANTHROPIC_API_KEY: 'x', PUNS })).status).toBe(503);
+      expect((await call('pun', said, { OPENAI_API_KEY: 'x', PUNS })).status).toBe(503);
+      expect((await call('ending', { transcript: ['A: hello'], told: [] }, { OPENAI_API_KEY: 'x', PUNS })).status).toBe(503);
     }
     expect(fetched).not.toHaveBeenCalled();
     fetched.mockRestore();

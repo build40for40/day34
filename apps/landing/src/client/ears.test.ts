@@ -12,6 +12,7 @@ function ears(answers: (Joke | null | Error)[]) {
   let time = 0;
   const it = new Ears({
     onJoke,
+    isFinal: (err) => err instanceof TypeError,
     now: () => time,
     async ask(request) {
       asked.push(request);
@@ -67,6 +68,17 @@ describe('Ears', () => {
     box.hear('and another thing', 'A');
     await settle();
     expect(asked[1]?.latest).toHaveLength(3);
+  });
+
+  it('never asks again after a refusal', async () => {
+    const { it: box, asked, pass } = ears([new TypeError('refused')]);
+    box.hear(LINE, 'A');
+    await settle();
+    pass(60_000);
+    box.hear(LINE, 'A');
+    box.ready();
+    await settle();
+    expect(asked).toHaveLength(1);
   });
 
   it('says nothing after it has been stopped', async () => {

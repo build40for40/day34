@@ -23,7 +23,7 @@
     "wrangler": "^4.158.0"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^1.21.0",
-    "@pundora/api": "github:build40for40/pundora#899f009c1a19c33053d940f1f890c8d82ec5c4b6&path:workers/api"
+    "@pundora/api": "github:build40for40/pundora#899f009c1a19c33053d940f1f890c8d82ec5c4b6&path:workers/api",
+    "openai": "^7.76.0"
   }
 }

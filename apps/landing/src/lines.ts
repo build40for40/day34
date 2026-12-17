@@ -1,5 +1,6 @@
 import type { Env } from './env';
-import { HttpError } from './http';
+import { HttpError, error } from './http';
+import { RefusalError, type Caller } from './writer';
 
 export const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -19,8 +20,34 @@ export async function limit(limiter: RateLimit, request: Request): Promise<void>
 
 export const punsOn = (env: Env) => env.PUNS === 'true';
 
-export function claudeKey(env: Env): string {
+/** Checks the puns are on and works out who's asking. The visitor is a keyed hash, so nobody can turn it back into an address. */
+export async function caller(request: Request, env: Env): Promise<Caller> {
   if (!punsOn(env)) throw new HttpError(503, 'The puns are switched off for a bit.');
-  if (!env.ANTHROPIC_API_KEY) throw new HttpError(503, "The pun writer isn't set up yet.");
-  return env.ANTHROPIC_API_KEY;
+  const apiKey = env.OPENAI_API_KEY;
+  if (!apiKey) throw new HttpError(503, "The pun writer isn't set up yet.");
+  const text = new TextEncoder();
+  const key = await crypto.subtle.importKey('raw', text.encode(apiKey), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const hash = await crypto.subtle.sign('HMAC', key, text.encode(request.headers.get('cf-connecting-ip') ?? 'unknown'));
+  return { apiKey, visitor: [...new Uint8Array(hash)].map((byte) => byte.toString(16).padStart(2, '0')).join('') };
+}
+
+const REST_MS = 10 * 60_000;
+const MAX_REFUSALS = 3;
+let refusals: number[] = [];
+
+/** A few refusals close together, from anybody, and this copy of the Worker stops asking for ten minutes. */
+export function checkRefusals(now = Date.now()): void {
+  refusals = refusals.filter((at) => now - at < REST_MS);
+  if (refusals.length >= MAX_REFUSALS) throw new HttpError(503, 'The pun writer needs a lie down. Try again in ten minutes.');
+}
+
+/** 422 tells the page to stop asking for the rest of the meeting. */
+export function failed(err: unknown, what: string): Response {
+  console.error(`${what} failed`, err instanceof Error ? err.name : typeof err, (err as { status?: number })?.status ?? '');
+  const status = (err as { status?: number })?.status;
+  if (err instanceof RefusalError || status === 403) {
+    refusals.push(Date.now());
+    return error(422, "The pun writer isn't touching that one.");
+  }
+  return error(502, "The pun writer didn't answer. Try again.");
 }

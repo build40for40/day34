@@ -39,7 +39,14 @@ It's the product, not a marketing page, and it all fits on one screen with no sc
 2. `ears.ts` asks `/api/pun` whenever enough new has been said. The box only rattles once it has a pun, so it opens at once.
 3. "End the meeting" asks `/api/ending` for a pep talk, one last pun and notes to copy. Nothing is stored.
 
-`PUNS` in `wrangler.jsonc` is the switch for everything that calls Claude, and it's off. Claude refused the live prompt on 17 December 2026, and the refusals got two models suspended for the whole organisation, so find the cause with single requests before turning it on. The page also has to stop asking after a refusal. The pun eval (`pnpm --filter landing eval`) only runs by hand.
+`writer.ts` asks OpenAI (`gpt-6.2-sol`) for the puns, with the prompts in `prompt.ts`. `OPENAI_API_KEY` is a secret on the Worker only, set by hand, because it isn't an org secret. `PUNS` in `wrangler.jsonc` switches all of it off.
+
+**Don't get us locked out.** On 17 December 2026 Claude refused the first live prompt 42 times out of 50, and Sonnet 5.5 and Opus 5.5 were suspended for the whole organisation for an hour. The likely cause was a `drafts` list the model filled in before answering, because Claude declines prompts that want the working written out. So:
+
+- Never ask for drafts, reasoning or a scratchpad in the answer. A test checks this.
+- Everything said goes through OpenAI's free moderation check first, and anything flagged is never sent on.
+- A refusal is never retried, the page stops asking for the rest of that meeting, and three in ten minutes rest that copy of the Worker.
+- Try a new prompt or model with `pnpm --filter landing eval --one` first. The eval goes one request at a time and stops at the first refusal.
 
 The eight puns behind "Show me one" are handwritten, in `samples.ts`.
 
@@ -66,4 +73,4 @@ Don't record architecture, design or tech choices here until the team has made t
 
 ## Still open
 
-- Which model writes the live puns.
+- Whether the live puns stay with OpenAI or go back to Claude.
