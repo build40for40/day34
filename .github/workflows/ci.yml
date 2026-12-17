@@ -44,9 +44,11 @@ jobs:
       - uses: build40for40/actions/deploy-worker@v1
         env:
           ASSEMBLYAI_API_KEY: ${{ secrets.ASSEMBLYAI_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         with:
           api-token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           working-directory: apps/landing
           package-manager: ${{ steps.setup.outputs.package-manager }}
           secrets: |
             ASSEMBLYAI_API_KEY
+            ANTHROPIC_API_KEY

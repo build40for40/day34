@@ -5,8 +5,8 @@ import { PUN_CORE_V03, buildMeetingSystemPrompt } from '@pundora/api/src/prompt-
  * do that in build40for40/pundora and move the pin.
  *
  * Two things are taken out:
- * - Writing every draft into the answer. Claude refused the version that did 42 times out of 50. Its docs say it declines
- *   prompts that want the working written out, so that's the likely cause, though we never saw the stated reason.
+ * - Anything that sounds like showing the working: writing out drafts, marking up sections, doing things in order.
+ *   Claude refused the version with drafts 42 times out of 50, and its docs say it declines prompts like that.
  * - The chilli levels we don't use, so the spicier examples aren't sent with every line of a meeting.
  */
 function swap(text: string, pattern: RegExp, replacement: string): string {
@@ -18,6 +18,7 @@ const level1 = PUN_CORE_V03.match(/^- \*\*1, dad joke\.\*\*.*$/m)?.[0] ?? '';
 
 let core = swap(PUN_CORE_V03, /## How spicy\n[\s\S]*?(?=\n## )/, `## How spicy\n\nThis room ordered chilli 1.\n\n${level1}\n`);
 core = swap(core, /1\. \*\*Write a lot, on the page\.\*\*[\s\S]*?(?=Use a different pun word each time\.)/, '1. **Consider plenty.** Never settle for the first idea. ');
+core = swap(core, /Then split the conversation into sections where the subject or mood changes, and mark each one:/, 'Some subjects need more care than others:');
 export const LIVE_CORE = core;
 
 const THINGS_NOTE = `\`thing\` is the photo that jumps out with the pun. Pick the one the pun is about, and only when it really fits:
@@ -43,6 +44,8 @@ Read your line back straight after the words in \`said\`, as a reply to them. If
 
 A line ending in … is still being said. Never answer the unfinished part, because you don't know where it is going.
 
+The joke has to land within two seconds, so go with your instinct. Think for a sentence at most, and answer straight away when nothing is there.
+
 - \`said\`: the words your pun answers, copied exactly from one line in \`<latest>\`, 14 words or fewer. It has to show why the pun works.
 - \`pun\`: the line, or an empty string.
 - \`funny\`: 1 to 5. Be strict. 3 is a polite smile, 4 gets a groan out loud, 5 gets repeated later.
@@ -50,8 +53,8 @@ A line ending in … is still being said. Never answer the unfinished part, beca
 
 const ending = swap(
   buildMeetingSystemPrompt().match(/### The ending\n[\s\S]*?(?=\n### Output)/)?.[0] ?? '',
-  /take the single funniest draft about/,
-  'take the single funniest line about',
+  /about eight words\. Choose it before anything else[\s\S]*?so the sentence before sets it up/,
+  'about eight words, on something everyone will remember. The pep talk builds up to it, and the sentence before sets it up',
 );
 
 export const ENDING_PROMPT = `${LIVE_CORE}

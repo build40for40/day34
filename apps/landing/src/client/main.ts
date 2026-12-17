@@ -10,7 +10,7 @@ import { soundOn, toggleSound } from './sound';
 /** How long a pun stays up before the box shuts itself and listens again. */
 const SHOW_MS = 14_000;
 const HEARD_CHARS = 90;
-const PRIVACY = "AssemblyAI types up what it hears and OpenAI writes the puns. We don't save any of it.";
+const PRIVACY = "AssemblyAI types up what it hears and Claude writes the puns. We don't save any of it.";
 
 const primary = $<HTMLButtonElement>('primary');
 const secondary = $<HTMLButtonElement>('secondary');
