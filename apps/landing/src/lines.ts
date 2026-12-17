@@ -23,12 +23,12 @@ export const punsOn = (env: Env) => env.PUNS === 'true';
 /** Checks the puns are on and works out who's asking. The visitor is a keyed hash, so nobody can turn it back into an address. */
 export async function caller(request: Request, env: Env): Promise<Caller> {
   if (!punsOn(env)) throw new HttpError(503, 'The puns are switched off for a bit.');
-  const apiKey = env.OPENAI_API_KEY;
-  if (!apiKey) throw new HttpError(503, "The pun writer isn't set up yet.");
+  const { OPENAI_API_KEY: openaiKey, ANTHROPIC_API_KEY: anthropicKey } = env;
+  if (!openaiKey || !anthropicKey) throw new HttpError(503, "The pun writer isn't set up yet.");
   const text = new TextEncoder();
-  const key = await crypto.subtle.importKey('raw', text.encode(apiKey), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const key = await crypto.subtle.importKey('raw', text.encode(openaiKey), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
   const hash = await crypto.subtle.sign('HMAC', key, text.encode(request.headers.get('cf-connecting-ip') ?? 'unknown'));
-  return { apiKey, visitor: [...new Uint8Array(hash)].map((byte) => byte.toString(16).padStart(2, '0')).join('') };
+  return { openaiKey, anthropicKey, visitor: [...new Uint8Array(hash)].map((byte) => byte.toString(16).padStart(2, '0')).join('') };
 }
 
 const REST_MS = 10 * 60_000;
@@ -43,7 +43,7 @@ export function checkRefusals(now = Date.now()): void {
 
 /** 422 tells the page to stop asking for the rest of the meeting. */
 export function failed(err: unknown, what: string): Response {
-  console.error(`${what} failed`, err instanceof Error ? err.name : typeof err, (err as { status?: number })?.status ?? '');
+  console.error(`${what} failed`, err instanceof Error ? err.name : typeof err, err instanceof RefusalError ? err.message : '', (err as { status?: number })?.status ?? '');
   const status = (err as { status?: number })?.status;
   if (err instanceof RefusalError || status === 403) {
     refusals.push(Date.now());

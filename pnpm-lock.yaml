@@ -168,6 +168,9 @@ importers:
 
   apps/landing:
     dependencies:
+      '@anthropic-ai/sdk':
+        specifier: ^1.22.0
+        version: 1.22.0(zod@4.6.7)
       '@pundora/api':
         specifier: github:build40for40/pundora#899f009c1a19c33053d940f1f890c8d82ec5c4b6&path:workers/api
         version: https://codeload.github.com/build40for40/pundora/tar.gz/899f009c1a19c33053d940f1f890c8d82ec5c4b6#path:workers/api
@@ -199,8 +202,8 @@ importers:
 
 packages:
 
-  '@anthropic-ai/sdk@1.21.0':
-    resolution: {integrity: sha512-9hYt+VatxGY+JGHesj7HWZ8UIi42o0uXMrJdVISjrmye/XnquLUIm2wowj33yeMN6X8DDxeAFCeRNz0J+MStbw==}
+  '@anthropic-ai/sdk@1.22.0':
+    resolution: {integrity: sha512-tZtRGKEw0dNh9OSwvsAwwZ18QYmSLfHQEDc4sTWfqpe0LfU5Qk2MUj7FvO9zFA5n+XigfpZOLvy0+44Mobxj5g==}
     hasBin: true
     peerDependencies:
       zod: ^3.25.0 || ^4.0.0
@@ -1452,7 +1455,7 @@ packages:
 
 snapshots:
 
-  '@anthropic-ai/sdk@1.21.0(zod@4.6.7)':
+  '@anthropic-ai/sdk@1.22.0(zod@4.6.7)':
     dependencies:
       '@opentelemetry/api': 1.10.0
       json-schema-to-ts: 3.1.1
@@ -1721,7 +1724,7 @@ snapshots:
 
   '@pundora/api@https://codeload.github.com/build40for40/pundora/tar.gz/899f009c1a19c33053d940f1f890c8d82ec5c4b6#path:workers/api':
     dependencies:
-      '@anthropic-ai/sdk': 1.21.0(zod@4.6.7)
+      '@anthropic-ai/sdk': 1.22.0(zod@4.6.7)
       fflate: 0.8.4
       whatsapp-chat-parser: 4.0.2
       zod: 4.6.7

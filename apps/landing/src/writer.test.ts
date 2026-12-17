@@ -65,14 +65,14 @@ describe('the Worker', () => {
   });
 
   it('limits each visitor', async () => {
-    expect((await call('pun', said, { OPENAI_API_KEY: 'x', PUNS: 'true', PUN_LIMITER: deny })).status).toBe(429);
+    expect((await call('pun', said, { OPENAI_API_KEY: 'x', ANTHROPIC_API_KEY: 'x', PUNS: 'true', PUN_LIMITER: deny })).status).toBe(429);
   });
 
-  it('never calls OpenAI while the puns are off', async () => {
+  it('never calls anybody while the puns are off', async () => {
     const fetched = vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('called'));
     for (const PUNS of [undefined, 'false']) {
-      expect((await call('pun', said, { OPENAI_API_KEY: 'x', PUNS })).status).toBe(503);
-      expect((await call('ending', { transcript: ['A: hello'], told: [] }, { OPENAI_API_KEY: 'x', PUNS })).status).toBe(503);
+      expect((await call('pun', said, { OPENAI_API_KEY: 'x', ANTHROPIC_API_KEY: 'x', PUNS })).status).toBe(503);
+      expect((await call('ending', { transcript: ['A: hello'], told: [] }, { OPENAI_API_KEY: 'x', ANTHROPIC_API_KEY: 'x', PUNS })).status).toBe(503);
     }
     expect(fetched).not.toHaveBeenCalled();
     fetched.mockRestore();
