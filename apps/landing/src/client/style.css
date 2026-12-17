@@ -73,12 +73,7 @@ button.primary:focus-visible { outline-color: var(--port); }
 @keyframes breathe { 50% { transform: rotate(1.6deg); } }
 /* It has a pun and can't hold it in. */
 .stage[data-state="ready"] .lid { animation: bite 130ms infinite alternate; }
-.stage[data-state="ready"] .set { animation: rattle 1.1s infinite; }
-@keyframes rattle {
-  0%, 60%, 100% { transform: none; }
-  8%, 24%, 40% { transform: translate(-1%, -1.5%) rotate(-1.6deg); }
-  16%, 32%, 48% { transform: translate(1%, 0) rotate(1.6deg); }
-}
+.stage[data-state="ready"] .set { animation: shake 110ms infinite alternate; }
 /* Chewing over the ending. */
 .stage[data-state="think"] .lid { animation: bite 420ms ease-in-out infinite alternate; }
 .stage[data-state="think"] .key { animation: turn 420ms linear infinite alternate; }

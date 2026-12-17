@@ -15,10 +15,10 @@
   },
   // "true" lets the box ask OpenAI for puns. Set it to "false" and deploy to keep the box to listening.
   "vars": { "PUNS": "true" },
-  // Both are per visitor. A lively meeting asks for a pun about ten times a minute.
+  // Both are per visitor. Puns are looked for while people talk, so a lively meeting asks every few seconds.
   "ratelimits": [
     { "name": "SESSION_LIMITER", "namespace_id": "3401", "simple": { "limit": 5, "period": 60 } },
-    { "name": "PUN_LIMITER", "namespace_id": "3402", "simple": { "limit": 30, "period": 60 } }
+    { "name": "PUN_LIMITER", "namespace_id": "3402", "simple": { "limit": 60, "period": 60 } }
   ],
   "routes": [
     { "pattern": "pundora.com", "custom_domain": true },

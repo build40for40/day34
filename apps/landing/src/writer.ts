@@ -6,8 +6,10 @@ import { ENDING_PROMPT, LIVE_PROMPT } from './prompt';
 export interface Settings {
   model: string;
   effort: 'none' | 'low' | 'medium';
+  /** Costs more and answers in about half the time. */
+  fast?: boolean;
 }
-export const LIVE: Settings = { model: 'gpt-6.2-sol', effort: 'low' };
+export const LIVE: Settings = { model: 'gpt-6.2-sol', effort: 'low', fast: true };
 export const ENDING: Settings = { model: 'gpt-6.2-sol', effort: 'medium' };
 /** The model marks each pun out of five. Anything lower stays in the box. */
 const FUNNY_ENOUGH = 4;
@@ -65,15 +67,20 @@ async function areSafe(client: OpenAI, texts: string[]): Promise<boolean[]> {
   return texts.map((_, i) => results[i]?.flagged === false);
 }
 
-async function ask(client: OpenAI, caller: Caller, { model, effort }: Settings, instructions: string, input: string, name: string, schema: Record<string, unknown>) {
+async function ask(client: OpenAI, caller: Caller, { model, effort, fast }: Settings, instructions: string, input: string, name: string, schema: Record<string, unknown>) {
   const response = await client.responses.create({
     model,
-    instructions,
-    input,
+    // First in the input rather than in `instructions`, which this model never caches. Cached, they cost a twentieth.
+    input: [
+      { role: 'developer', content: [{ type: 'input_text', text: instructions, prompt_cache_breakpoint: { mode: 'explicit' } }] },
+      { role: 'user', content: input },
+    ],
+    prompt_cache_options: { mode: 'explicit' },
     reasoning: { effort },
     text: { format: { type: 'json_schema', name, schema, strict: true } },
     max_output_tokens: 8000,
     store: false,
+    service_tier: fast ? 'priority' : 'default',
     safety_identifier: caller.visitor,
   });
   const refused = response.output.some((item) => item.type === 'message' && item.content.some((part) => part.type === 'refusal'));

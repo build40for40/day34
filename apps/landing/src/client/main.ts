@@ -2,10 +2,10 @@ import './style.css';
 import type { EndingResponse, Joke } from '../api-types';
 import { Refused, requestEnding, requestPun, startSession } from './api';
 import { ListeningError, primeAudio, startListening, type Listening } from './audio';
-import { $, open, pose, preload, say } from './box';
-import { Ears, STALE_MS } from './ears';
+import { $, burst, open, pose, preload, say, THINGS } from './box';
+import { Ears } from './ears';
 import { SAMPLES } from './samples';
-import { chatter, soundOn, toggleSound } from './sound';
+import { soundOn, toggleSound } from './sound';
 
 /** How long a pun stays up before the box shuts itself and listens again. */
 const SHOW_MS = 14_000;
@@ -65,6 +65,8 @@ async function listen(): Promise<void> {
   // Before any await, or Safari keeps the sound locked.
   primeAudio();
   const mine = ++turn;
+  // Fetched now, so no picture holds up a pun.
+  THINGS.forEach(preload);
   buttons(null, null);
   void pose('listen');
   say('Say yes to the microphone.', 'Just clearing its ears.');
@@ -72,7 +74,7 @@ async function listen(): Promise<void> {
 
   const box = new Ears({
     ask: async (request, signal) => (await requestPun(request, signal)).joke,
-    onJoke: (joke) => rattle(joke),
+    onJoke: (joke) => void tell(joke),
     isFinal: (err) => err instanceof Refused,
   });
   try {
@@ -87,7 +89,11 @@ async function listen(): Promise<void> {
         box.hear(text, speaker);
         heard(text);
       },
-      onInterim: (text) => text && heard(text),
+      onInterim: (text) => {
+        if (!text) return;
+        box.hearPart(text);
+        heard(text);
+      },
       onError: stumble,
     });
     if (mine !== turn) return void session.stop();
@@ -110,7 +116,7 @@ function allEars(): void {
   clearTimeout(timer);
   void pose('listen');
   if (puns) {
-    say("Carry on. It'll rattle when it's got one.", "It's all ears.");
+    say("Carry on. It'll butt in when it's got one.", "It's all ears.");
     buttons(null, end);
   } else {
     say("It can hear you, but it can't make puns yet. We're fixing that now.", "It's all ears.");
@@ -118,29 +124,16 @@ function allEars(): void {
   }
 }
 
-function rattle(joke: Joke): void {
-  turn++;
-  preload(joke.thing);
-  void pose('ready');
-  say('Somebody just said something.', "It's got one.");
-  buttons({ label: 'Open it', run: () => tell(joke) }, end);
-  chatter();
-  clearTimeout(timer);
-  timer = setTimeout(() => {
-    allEars();
-    ears?.ready();
-  }, STALE_MS);
-}
-
+/** A quick rattle, then it opens by itself, even if somebody is mid-sentence. */
 async function tell(joke: Joke): Promise<void> {
   const mine = ++turn;
   clearTimeout(timer);
   buttons(null, end);
-  await open({ ...joke, said: `“${joke.said}”` });
+  await burst({ ...joke, said: `“${joke.said}”` });
   if (mine !== turn) return;
   const done = () => {
     allEars();
-    ears?.ready(joke.pun);
+    ears?.ready();
   };
   buttons({ label: 'Shut it', run: done }, end);
   timer = setTimeout(done, SHOW_MS);
