@@ -10,8 +10,6 @@ const LATEST_LINES = 12;
 const MAX_ASKING = 3;
 /** A pun about something said longer ago than this has missed its moment. */
 export const FRESH_MS = 5_000;
-/** After this long without a pun, the box stops being fussy. Silence looks like it's broken. */
-const KEEN_MS = 25_000;
 /** After a failure, so a broken pun writer isn't asked again on every line. */
 const RETRY_MS = 5_000;
 
@@ -146,7 +144,7 @@ export class Ears {
     let joke: Joke | null = null;
     try {
       joke = await this.options.ask(
-        { earlier: this.transcript.slice(Math.max(0, before - EARLIER_LINES), before), latest, told: this.told.slice(-100), keen: asked - this.quietSince >= KEEN_MS },
+        { earlier: this.transcript.slice(Math.max(0, before - EARLIER_LINES), before), latest, told: this.told.slice(-100), quiet: Math.round((asked - this.quietSince) / 1000) },
         controller.signal,
       );
     } catch (err) {

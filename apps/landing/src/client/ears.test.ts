@@ -130,7 +130,7 @@ describe('Ears', () => {
     expect(asked[1]?.earlier).toHaveLength(0);
   });
 
-  it('gets less fussy when there has been no pun for a while', async () => {
+  it('says how long it has been since the last pun', async () => {
     const { it: box, asked, pass } = ears([null, joke, null]);
     box.hear(LINE, 'A');
     await settle();
@@ -140,7 +140,7 @@ describe('Ears', () => {
     box.ready();
     box.hear(`${LINE} again`, 'A');
     await settle();
-    expect(asked.map((request) => request.keen)).toEqual([false, true, false]);
+    expect(asked.map((request) => request.quiet)).toEqual([0, 26, 0]);
   });
 
   it('never asks again after a refusal', async () => {

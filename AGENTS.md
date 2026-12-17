@@ -36,7 +36,7 @@ A pnpm workspace, so the day can add artifacts without restructuring.
 It's the product, not a marketing page, and it all fits on one screen with no scrolling.
 
 1. "Start listening" turns on the microphone. `/api/session` hands out an AssemblyAI token, and the browser streams straight to AssemblyAI.
-2. `ears.ts` asks `/api/pun` while people are still talking, about 20 times a minute. When there's a pun, the box rattles for half a second and opens by itself. The target is about two seconds after the sentence ends, and a pun about anything heard over five seconds ago is dropped.
+2. `ears.ts` asks `/api/pun` while people are still talking, about 20 times a minute. When there's a pun, the box rattles for half a second and opens by itself. The target is about two seconds after the sentence ends, and a pun about anything heard over five seconds ago is dropped. It gets less fussy as the seconds since the last pun go by, because ordinary meetings have no easy targets: try changes on `evals/ordinary.ts` as well as `evals/meeting.ts`.
 3. "End the meeting" asks `/api/ending` for a pep talk, one last pun and notes to copy. Nothing is stored.
 
 `writer.ts` asks Claude (`claude-opus-5-5`, fast mode, low effort) for the puns and the ending, with the prompts in `prompt.ts`. Sonnet 5.5 and Haiku 5.5 were no quicker and much less funny. OpenAI (`gpt-6.2-sol`, fast tier) answers whenever Claude won't. `ANTHROPIC_API_KEY` is the org secret. `OPENAI_API_KEY` is a secret on the Worker only, set by hand. `PUNS` in `wrangler.jsonc` switches all of it off.
