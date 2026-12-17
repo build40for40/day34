@@ -30,6 +30,8 @@ export interface PunRequest {
   latest: string[];
   /** Puns already told in this meeting. */
   told: string[];
+  /** It's been quiet for a while, so an ordinary groaner will do. */
+  keen?: boolean;
 }
 
 export interface PunResponse {

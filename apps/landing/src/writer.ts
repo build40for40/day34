@@ -19,6 +19,8 @@ export const LIVE: Settings = { model: 'claude-opus-5-5', effort: 'low', fast: t
 export const ENDING: Settings = { model: 'claude-opus-5-5', effort: 'low', fast: true, backup: { model: 'gpt-6.2-sol', effort: 'low', fast: true } };
 /** The model marks each pun out of five. Anything lower stays in the box. Opus marks hard, so its 3 is OpenAI's 4. */
 const FUNNY_ENOUGH = 3;
+/** For when the box hasn't opened in a while. Most meetings have no easy targets, and a silent box looks broken. */
+const KEEN_ENOUGH = 2;
 const REST_MS = 10 * 60_000;
 const MAX_REFUSALS = 3;
 /** Lines checked together. If one is unsafe, the whole group is left out. */
@@ -63,9 +65,9 @@ export function quoteFrom(said: string, latest: string[]): string | null {
   return wanted && latest.some((line) => words(line).includes(wanted)) ? quote : null;
 }
 
-export function toJoke(raw: Record<string, unknown>, latest: string[]): Joke | null {
+export function toJoke(raw: Record<string, unknown>, latest: string[], keen = false): Joke | null {
   const pun = clean(raw.pun);
-  if (!pun || !(Number(raw.funny) >= FUNNY_ENOUGH)) return null;
+  if (!pun || !(Number(raw.funny) >= (keen ? KEEN_ENOUGH : FUNNY_ENOUGH))) return null;
   const said = quoteFrom(clean(raw.said), latest);
   return said ? { said, pun, thing: asThing(raw.thing) } : null;
 }
@@ -156,13 +158,13 @@ export async function askLive(request: PunRequest, caller: Caller, settings: Set
   const client = new OpenAI({ apiKey: caller.openaiKey, timeout: 10_000, maxRetries: 0 });
   const [latestSafe, earlierSafe] = await areSafe(client, [request.latest.join('\n'), request.earlier.join('\n') || 'Nothing yet.']);
   if (!latestSafe) return null;
-  const input = [block('told', request.told), block('earlier', earlierSafe ? request.earlier : []), block('latest', request.latest)].join('\n\n');
+  const input = [block('told', request.told), block('earlier', earlierSafe ? request.earlier : []), block('latest', request.latest), block('mood', [request.keen ? 'keen' : 'picky'])].join('\n\n');
   return ask(caller, settings, { instructions: LIVE_PROMPT, input, name: 'pun', schema: LIVE_SCHEMA, timeout: 15_000 });
 }
 
 export async function findPun(request: PunRequest, caller: Caller): Promise<Joke | null> {
   const raw = await askLive(request, caller);
-  return raw && toJoke(raw, request.latest);
+  return raw && toJoke(raw, request.latest, request.keen);
 }
 
 export async function writeEnding(request: EndingRequest, caller: Caller, settings: Settings = ENDING): Promise<EndingResponse> {

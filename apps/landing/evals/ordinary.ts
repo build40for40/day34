@@ -1,0 +1,23 @@
+/** A made-up meeting with no easy targets in it, because most meetings are like this. */
+export const ORDINARY: string[] = [
+  "A: Okay, so is everybody here? I think we're just waiting on one more but let's get going.",
+  "B: Yeah, sounds good. I've got a hard stop at half past, just so you know.",
+  "A: So the main thing today is the launch. Are we still on for Thursday, do we think?",
+  "B: I think so. The sign up page is basically done, I just need to test it on my phone.",
+  "C: The button does something weird on Android. It sort of jumps when you press it.",
+  "B: Oh really? Can you send me a screenshot and I'll have a look this afternoon.",
+  "C: Yeah, I'll drop it in the channel. It's not a blocker, it just looks a bit cheap.",
+  "A: And what about the email that goes out? Has anybody actually written that yet?",
+  "C: I've done a first draft, but it's way too long. I need somebody to cut it down.",
+  "A: I can do that. Just send it over and I'll take the axe to it tonight.",
+  "B: Can we talk about pricing as well? I still feel like the top plan is too expensive.",
+  "A: I mean, we could drop it, but then we have to change the slides again.",
+  "B: I'd rather change the slides than have nobody buy the thing.",
+  "C: What did the people we interviewed say? Did anybody actually mention the price?",
+  "B: Two of them did. One said it was fine, and the other one basically laughed at me.",
+  "A: Right. Let's keep it as it is for launch and look at it again in January.",
+  "C: Works for me. Do we need to tell support that it's going live, or do they know?",
+  "A: They know, but they don't have the answers to the common questions yet.",
+  "B: I can write those up. It's mostly the same five things people always ask.",
+  "A: Amazing, thank you. Okay, anything else before we all go and get lunch?",
+];

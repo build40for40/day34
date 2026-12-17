@@ -130,6 +130,19 @@ describe('Ears', () => {
     expect(asked[1]?.earlier).toHaveLength(0);
   });
 
+  it('gets less fussy when there has been no pun for a while', async () => {
+    const { it: box, asked, pass } = ears([null, joke, null]);
+    box.hear(LINE, 'A');
+    await settle();
+    pass(26_000);
+    box.hear(QUOTED, 'A');
+    await settle();
+    box.ready();
+    box.hear(`${LINE} again`, 'A');
+    await settle();
+    expect(asked.map((request) => request.keen)).toEqual([false, true, false]);
+  });
+
   it('never asks again after a refusal', async () => {
     const { it: box, asked, pass } = ears([new TypeError('refused')]);
     box.hear(LINE, 'A');

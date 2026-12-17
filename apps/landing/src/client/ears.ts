@@ -10,6 +10,8 @@ const LATEST_LINES = 12;
 const MAX_ASKING = 3;
 /** A pun about something said longer ago than this has missed its moment. */
 export const FRESH_MS = 5_000;
+/** After this long without a pun, the box stops being fussy. Silence looks like it's broken. */
+const KEEN_MS = 25_000;
 /** After a failure, so a broken pun writer isn't asked again on every line. */
 const RETRY_MS = 5_000;
 
@@ -50,10 +52,12 @@ export class Ears {
   private waiting = false;
   private stopped = false;
   private retryAt = 0;
+  private quietSince: number;
   private readonly now: () => number;
 
   constructor(private readonly options: EarsOptions) {
     this.now = options.now ?? (() => performance.now());
+    this.quietSince = this.now();
   }
 
   /** The sentence so far. Each call replaces the last one. */
@@ -84,6 +88,7 @@ export class Ears {
   /** The box has shut, so look for the next pun. Anything said while it was open and is now old news is skipped. */
   ready(): void {
     this.waiting = false;
+    this.quietSince = this.now();
     this.fresh = this.fresh.filter(({ at }) => this.now() - at < FRESH_MS);
     this.consider();
   }
@@ -141,7 +146,7 @@ export class Ears {
     let joke: Joke | null = null;
     try {
       joke = await this.options.ask(
-        { earlier: this.transcript.slice(Math.max(0, before - EARLIER_LINES), before), latest, told: this.told.slice(-100) },
+        { earlier: this.transcript.slice(Math.max(0, before - EARLIER_LINES), before), latest, told: this.told.slice(-100), keen: asked - this.quietSince >= KEEN_MS },
         controller.signal,
       );
     } catch (err) {
