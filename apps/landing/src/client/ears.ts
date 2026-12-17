@@ -3,7 +3,7 @@ import type { Joke, PunRequest } from '../api-types';
 /** Fewer words than this can't hold a pun and its setup. */
 const MIN_WORDS = 7;
 /** How much more has to be said before asking again about a sentence that isn't finished. */
-const MORE_WORDS = 4;
+const MORE_WORDS = 8;
 const EARLIER_LINES = 40;
 const LATEST_LINES = 12;
 /** Asking starts while people are still talking, so a new question can overtake a slow first one. */
@@ -113,10 +113,10 @@ export class Ears {
     return this.now() - (this.recent.find(({ text }) => text.includes(words))?.at ?? asked);
   }
 
-  /** True when the sentence carried on after the quote, so the pun answers something nobody said. */
+  /** True when the quote stopped mid-phrase and more has been said since. If it looked finished at the time, it reads fine. */
   private cutOff(quote: string, part: string): boolean {
     const words = plain(quote);
-    if (!part || !plain(part).endsWith(words)) return false;
+    if (!part || ended(part) || !plain(part).endsWith(words)) return false;
     return !this.recent.findLast(({ text }) => text.includes(words))?.text.endsWith(words);
   }
 

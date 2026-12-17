@@ -20,8 +20,8 @@ export const ENDING: Settings = { model: 'claude-opus-5-5', effort: 'low', fast:
 /** The model marks each pun out of five. Anything lower stays in the box. Opus marks hard, so its 3 is OpenAI's 4. */
 const FUNNY_ENOUGH = 3;
 /** Most meetings have no easy targets and a silent box looks broken, so it gets keener as the seconds pass, then takes any decent groan. */
-const KEEN_AFTER = 20;
-const ANYTHING_AFTER = 50;
+const KEEN_AFTER = 10;
+const ANYTHING_AFTER = 30;
 const REST_MS = 10 * 60_000;
 const MAX_REFUSALS = 3;
 /** Lines checked together. If one is unsafe, the whole group is left out. */

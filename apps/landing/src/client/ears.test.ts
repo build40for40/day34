@@ -97,7 +97,7 @@ describe('Ears', () => {
     const onJoke = vi.fn();
     const answers: ((joke: Joke | null) => void)[] = [];
     const box = new Ears({ onJoke, now: () => 0, ask: () => new Promise((done) => answers.push(done)) });
-    box.hearPart('I think that there is a leak in the roof.');
+    box.hearPart('I think that there is a leak in the roof');
     box.hearPart('I think that there is a leak in the roof garden');
     answers[0]!(joke);
     await settle();

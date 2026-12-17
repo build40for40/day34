@@ -25,7 +25,7 @@ describe('toJoke', () => {
 
   it('settles for less once it has been quiet for a while', () => {
     const said = 'I will ring them';
-    expect(toJoke({ ...raw, said, funny: 2 }, latest, 30)).toBeNull();
+    expect(toJoke({ ...raw, said, funny: 2 }, latest, 20)).toBeNull();
     expect(toJoke({ ...raw, said, funny: 2 }, latest, 60)).not.toBeNull();
     expect(toJoke({ ...raw, said, funny: 1 }, latest, 600)).toBeNull();
   });
