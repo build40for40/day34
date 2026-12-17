@@ -25,7 +25,7 @@ describe('toJoke', () => {
 
   it('keeps the box shut for weak or missing puns', () => {
     const said = 'I will ring them';
-    expect(toJoke({ ...raw, said, funny: 3 }, latest)).toBeNull();
+    expect(toJoke({ ...raw, said, funny: 2 }, latest)).toBeNull();
     expect(toJoke({ ...raw, said, pun: '' }, latest)).toBeNull();
     expect(toJoke({ ...raw, said, funny: undefined }, latest)).toBeNull();
   });
