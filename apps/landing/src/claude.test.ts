@@ -1,0 +1,58 @@
+import { describe, expect, it } from 'vitest';
+import { quoteFrom, toJoke } from './claude';
+import type { Env } from './env';
+import worker from './worker';
+
+const latest = ["A: We can't sign the lease until the leak is fixed.", 'B: Fine, I will ring them.'];
+
+describe('toJoke', () => {
+  const raw = { said: "sign the lease until the leak's fixed", pun: 'Hope it is watertight.', funny: 4, thing: 'woman' };
+
+  it('keeps a funny pun with a real quote', () => {
+    expect(toJoke({ ...raw, said: 'sign the lease until the leak is fixed' }, latest)).toEqual({
+      said: 'sign the lease until the leak is fixed',
+      pun: 'Hope it is watertight.',
+      thing: 'woman',
+    });
+  });
+
+  it('never puts words in anybody’s mouth', () => {
+    expect(toJoke(raw, latest)).toBeNull();
+    expect(quoteFrom('', latest)).toBeNull();
+  });
+
+  it('keeps the box shut for weak or missing puns', () => {
+    const said = 'I will ring them';
+    expect(toJoke({ ...raw, said, funny: 3 }, latest)).toBeNull();
+    expect(toJoke({ ...raw, said, pun: '' }, latest)).toBeNull();
+    expect(toJoke({ ...raw, said, funny: undefined }, latest)).toBeNull();
+  });
+});
+
+describe('the Worker', () => {
+  const allow = { limit: async () => ({ success: true }) } as unknown as RateLimit;
+  const deny = { limit: async () => ({ success: false }) } as unknown as RateLimit;
+  const call = (path: string, body?: unknown, env: Partial<Env> = {}) =>
+    worker.fetch(
+      new Request(`https://example.com/day34/api/${path}`, body === undefined ? {} : { method: 'POST', body: JSON.stringify(body) }) as never,
+      { SESSION_LIMITER: allow, PUN_LIMITER: allow, ...env },
+    );
+  const said = { earlier: [], latest: ['A: hello'], told: [] };
+
+  it('turns away bad requests', async () => {
+    expect((await call('nope', {})).status).toBe(404);
+    expect((await call('pun')).status).toBe(405);
+    expect((await call('pun', { latest: 'hello' })).status).toBe(400);
+    expect((await call('pun', { ...said, latest: ['  '] })).status).toBe(400);
+    expect((await call('ending', { transcript: [], told: [] })).status).toBe(400);
+  });
+
+  it('says so when a key is missing', async () => {
+    expect((await call('session', {})).status).toBe(503);
+    expect((await call('pun', said)).status).toBe(503);
+  });
+
+  it('limits each visitor', async () => {
+    expect((await call('pun', said, { ANTHROPIC_API_KEY: 'x', PUN_LIMITER: deny })).status).toBe(429);
+  });
+});

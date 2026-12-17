@@ -2,14 +2,28 @@
   "name": "landing",
   "version": "0.0.0",
   "private": true,
-  "description": "The day34 landing page.",
+  "description": "Pundora: the page at /day34/ and the Worker behind /day34/api/*.",
   "type": "module",
   "scripts": {
     "dev": "pnpm wrangler dev",
+    "build": "vite build",
     "deploy": "pnpm wrangler deploy",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json && tsc -p src/client/tsconfig.json && tsc -p evals/tsconfig.json",
+    "eval": "tsx evals/live.ts",
     "wrangler": "env -u CLOUDFLARE_API_KEY -u CLOUDFLARE_EMAIL wrangler --profile 40for40"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261214.1",
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.16",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2",
     "wrangler": "^4.158.0"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.21.0",
+    "@pundora/api": "github:build40for40/pundora#899f009c1a19c33053d940f1f890c8d82ec5c4b6&path:workers/api"
   }
 }

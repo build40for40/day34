@@ -4,9 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Pundora · Day 34 of 40 for 40</title>
-    <meta name="description" content="Pundora's box is full of terrible puns for your meetings. Do not open it.">
+    <meta name="description" content="Leave it on the table and it listens to your meeting. When it rattles, it's got a pun. Do not open it.">
     <meta name="theme-color" content="#00804D">
-    <link rel="preload" as="image" href="/day34/img/box-lid.webp">
+    <link rel="preload" as="image" href="/img/box-lid.webp">
     <meta property="og:title" content="Pundora">
     <meta property="og:description" content="A box full of terrible puns for your meetings. Do not open it.">
     <meta property="og:image" content="https://build40for40.com/day34/img/share.jpg">
@@ -15,13 +15,13 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;600;700&family=Shrikhand&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/day34/style.css">
   </head>
   <body data-scene="baize">
     <main>
       <section class="hero">
         <div class="stage" id="stage" data-state="shut">
-          <h1 class="logo"><img id="logo" src="/day34/img/pundora-on-green.svg" width="858" height="164" alt="Pundora"></h1>
+          <h1 class="logo"><img id="logo" src="/img/pundora-on-green.svg" width="858" height="164" alt="Pundora"></h1>
+          <button class="sound" id="sound" type="button">Sound on</button>
           <div class="floor"></div>
 
           <div class="set" id="set">
@@ -30,12 +30,12 @@
             <div class="box mouth"><div class="gap"></div></div>
             <!-- One photo in three pieces: the lid hinges on the right, and the key winds. -->
             <div class="box">
-              <img class="key" src="/day34/img/box-key.webp" width="1024" height="979" alt="">
-              <img class="lid" src="/day34/img/box-lid.webp" width="1024" height="979" alt="">
+              <img class="key" src="/img/box-key.webp" width="1024" height="979" alt="">
+              <img class="lid" src="/img/box-lid.webp" width="1024" height="979" alt="">
             </div>
             <!-- Whatever is inside rises out of this window, so it's hidden until the lid opens. -->
             <div class="inside"><img id="thing" class="thing" alt=""></div>
-            <div class="box front"><img class="base" src="/day34/img/box-base.webp" width="1024" height="979" alt="A blue box with a huge grin of false teeth, a brass wind-up key and two big yellow feet"></div>
+            <div class="box front"><img class="base" src="/img/box-base.webp" width="1024" height="979" alt="A blue box with a huge grin of false teeth, a brass wind-up key and two big yellow feet"></div>
             <div class="scraps" id="scraps" aria-hidden="true"></div>
 
             <button class="tap" id="tap" type="button" tabindex="-1" aria-hidden="true"></button>
@@ -48,31 +48,15 @@
             <p class="pun" id="pun">You said it. We made it punderful.</p>
           </div>
           <div class="controls">
-            <button class="primary" id="open" type="button">Open it anyway</button>
-            <button class="secondary" id="sound" type="button">Sound off</button>
+            <button class="primary" id="primary" type="button">Start listening</button>
+            <button class="secondary" id="secondary" type="button">Show me one</button>
           </div>
-          <p class="note" id="note">There are eight puns inside. We did warn you.</p>
+          <p class="note" id="note"></p>
+          <p class="credit">Day 34 of <a href="https://build40for40.com/">40 for 40</a>, built with Nicolas Roope, author of The Equity Estate, who thinks life (and meetings) need more terrible puns.</p>
         </div>
-      </section>
-
-      <section class="how">
-        <div class="how-words">
-          <h2>A box that's all ears.</h2>
-          <p class="lede">Pundora's box is for meetings. It can't hear yours yet, because we're still teaching it what's funny. When it can, this is the plan.</p>
-          <ol>
-            <li><b>Leave it on the table.</b> You talk about the budget. It listens for trouble.</li>
-            <li><b>It spots a pun.</b> You get a quiet nudge. Open it, or rise above it.</li>
-            <li><b>It has the last word.</b> You get a proper summary, then one pun to go home with.</li>
-          </ol>
-        </div>
-        <div class="how-man"><img src="/day34/img/man.webp" width="760" height="760" alt="A man in glasses with his head thrown back, laughing" loading="lazy"></div>
       </section>
     </main>
 
-    <footer>
-      <p>Day 34 of <a href="https://build40for40.com">40 for 40</a>, built live on <a href="https://www.twitch.tv/40for40">Twitch</a> with Nic, author of The Equity Estate, who thinks life needs more terrible puns. <a href="https://github.com/build40for40/day34">Read the code</a>, MIT licence.</p>
-    </footer>
-
-    <script type="module" src="/day34/box.js"></script>
+    <script type="module" src="./main.ts"></script>
   </body>
 </html>
