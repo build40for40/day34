@@ -43,6 +43,8 @@ Read your line back straight after the words in \`said\`, as a reply to them. If
 
 A line ending in … is still being said. Never answer the unfinished part, because you don't know where it is going.
 
+The joke has to land within two seconds, so go with your instinct. Think for a sentence at most, and answer straight away when nothing is there.
+
 - \`said\`: the words your pun answers, copied exactly from one line in \`<latest>\`, 14 words or fewer. It has to show why the pun works.
 - \`pun\`: the line, or an empty string.
 - \`funny\`: 1 to 5. Be strict. 3 is a polite smile, 4 gets a groan out loud, 5 gets repeated later.

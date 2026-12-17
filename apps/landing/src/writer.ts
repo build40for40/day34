@@ -12,10 +12,11 @@ export interface Settings {
   /** Claude only. Haiku takes `disabled` and Sonnet takes `between_tools`, and both mean no thinking first. */
   thinking?: 'adaptive' | 'between_tools' | 'disabled';
 }
-export const LIVE: Settings = { model: 'gpt-6.2-sol', effort: 'low', fast: true };
-export const ENDING: Settings = { model: 'gpt-6.2-sol', effort: 'medium' };
-/** The model marks each pun out of five. Anything lower stays in the box. */
-const FUNNY_ENOUGH = 4;
+/** Opus, because Sonnet and Haiku were no quicker and much less funny. To go back to OpenAI: `gpt-6.2-sol`, `low`, `fast`, and 4 below. */
+export const LIVE: Settings = { model: 'claude-opus-5-5', effort: 'low', fast: true };
+export const ENDING: Settings = { model: 'claude-opus-5-5', effort: 'low', fast: true };
+/** The model marks each pun out of five. Anything lower stays in the box. Opus marks hard, and its 3 is OpenAI's 4. */
+const FUNNY_ENOUGH = 3;
 /** Lines checked together. If one is unsafe, the whole group is left out. */
 const GROUP = 20;
 
