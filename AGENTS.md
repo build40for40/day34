@@ -14,7 +14,8 @@ Shared 40 for 40 context, services and rules live in `../AGENTS.md`.
 
 A pnpm workspace, so the day can add artifacts without restructuring.
 
-- `apps/landing`: the landing page. Plain HTML in `public/day34/`, served as static assets by a Cloudflare Worker named `day34`. The folder is named after the URL path so the files match it.
+- `apps/landing`: the landing page, where you open Pundora's box and a pun jumps out. Plain HTML, CSS and JavaScript in `public/day34/`, served as static assets by a Cloudflare Worker named `day34`. The folder is named after the URL path so the files match it.
+- `brand/box.py`: makes the box picture with OpenAI, then cuts it into the lid, base and key the page animates. `brand/box.webp` is the photo it cuts up. The rest of Pundora's brand is in `brand/pundora/` in `build40for40/pundora`.
 - `apps/`, `workers/` and `packages/`: where the day's other apps, Workers and shared code go.
 
 `pnpm-workspace.yaml` lists the packages, the only lockfile is the root `pnpm-lock.yaml`, and the pnpm version is pinned in the root `package.json`. Run `pnpm install` from the root and `pnpm --filter <package> add <dep>` to add a dependency. Never npm or yarn, and never a `package-lock.json`. A new dependency with an install script needs an entry under `allowBuilds` in `pnpm-workspace.yaml`.
@@ -28,6 +29,10 @@ A pnpm workspace, so the day can add artifacts without restructuring.
 ## CI and CD
 
 `.github/workflows/ci.yml` runs on every PR and every push to `main`. PRs get a preview link in a comment once the Worker exists, which is after the first deploy. Pushes to `main` deploy the landing page. Deploys use the `CLOUDFLARE_API_TOKEN` organisation secret.
+
+## The page
+
+The eight puns are written by hand, in `PUNS` in `box.js`. The box doesn't listen to anything or call the pun prompt yet, and the page says so. Change that copy when it can.
 
 ## The problem
 

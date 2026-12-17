@@ -1,0 +1,144 @@
+/* Pundora's brand, "Pull the Other One". The source is brand/pundora/ in build40for40/pundora. */
+:root {
+  --paper: #ffffff;
+  --tissue: #e9ecef;
+  --port: #5c0f2c;
+  --baize: #00804d;
+  --custard: #ffe14d;
+  --violet: #c3aeff;
+  --display: "Shrikhand", Georgia, serif;
+  --text: "Figtree", system-ui, sans-serif;
+  --out: cubic-bezier(0.2, 0.8, 0.3, 1);
+  --overshoot: cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+/* One main colour per pun, and never the same one twice in a row. */
+[data-scene="baize"] { --bg: var(--baize); --dot: var(--custard); --ground: var(--violet); --on-bg: var(--paper); }
+[data-scene="custard"] { --bg: var(--custard); --dot: var(--violet); --ground: var(--baize); --on-bg: var(--port); }
+[data-scene="violet"] { --bg: var(--violet); --dot: var(--custard); --ground: var(--baize); --on-bg: var(--port); }
+[data-scene="tissue"] { --bg: var(--tissue); --dot: var(--violet); --ground: var(--custard); --on-bg: var(--port); }
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--port); font: 500 1rem/1.45 var(--text); overflow-x: hidden; }
+h1, h2, p, ol { margin: 0; }
+a { color: inherit; text-underline-offset: 3px; }
+a:focus-visible, button:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+button.primary:focus-visible { outline-color: var(--port); }
+
+/* The hero */
+.hero { --stage-w: 100vw; min-height: 100svh; display: grid; grid-template-rows: minmax(320px, 1fr) auto; }
+.stage { position: relative; overflow: hidden; background: var(--bg); display: grid; justify-items: center; align-items: end; }
+.logo { position: absolute; z-index: 5; top: 20px; left: 20px; line-height: 0; }
+.logo img { width: 168px; height: auto; }
+.floor { position: absolute; inset: auto 0 0; height: 15%; background: var(--ground); }
+
+/* Everything in the set shares one 1000 by 1180 space, so it scales as one thing. The box is the bottom two thirds. */
+.set { --h: min(54svh, 108vw); position: relative; height: var(--h); aspect-ratio: 1000 / 1180; margin-top: 64px; container-type: size; }
+.circle { position: absolute; left: 4%; top: 10%; width: 88%; aspect-ratio: 1; border-radius: 50%; background: var(--dot); }
+.box { position: absolute; left: 9%; width: 80%; bottom: 3%; aspect-ratio: 1024 / 979; z-index: 4; pointer-events: none; }
+.box.front { z-index: 3; }
+.box.mouth { z-index: 1; }
+.box img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.gap { position: absolute; left: 9.4%; right: 16%; top: 43%; height: 8%; background: var(--port); border: solid #0a2a96; border-width: 0 2.6cqw; }
+.lid { transform-origin: 84% 47%; transition: transform 200ms var(--out); }
+.key { transform-origin: 50% 48.5%; }
+.inside { position: absolute; z-index: 2; left: -100%; right: -100%; top: -20%; bottom: 33%; overflow: hidden; }
+.thing { position: absolute; left: 48.7%; bottom: 0; max-width: 18.7%; max-height: 70%; transform: translate(-50%, 102%); }
+/* The arms have to reach both edges of the picture, or they look chopped off. */
+.thing[data-name="hands"] { left: 50%; width: calc(var(--stage-w) + 4px); max-width: none; max-height: none; bottom: 4%; transform: translate(-50%, 180%); }
+.tap { position: absolute; z-index: 6; inset: 34% 9% 3%; border: 0; padding: 0; background: none; cursor: pointer; }
+
+/* Shut, but it's wind-up teeth, so it can't keep quiet for long. */
+.stage[data-state="shut"] .lid { animation: chatter 5s 1.2s infinite; }
+.stage[data-state="shut"] .set { animation: hop 5s 1.2s infinite; }
+.stage[data-state="shut"] .key { animation: wind 5s 1.2s linear infinite; }
+@keyframes chatter {
+  0%, 60%, 64%, 68%, 72%, 76%, 80%, 84%, 100% { transform: rotate(0); }
+  62%, 66%, 70%, 74%, 78%, 82% { transform: rotate(6deg); }
+}
+@keyframes hop {
+  0%, 60%, 68%, 76%, 84%, 100% { transform: none; }
+  64%, 80% { transform: translateY(-1.5%) rotate(-1deg); }
+  72% { transform: translateY(-1.5%) rotate(1deg); }
+}
+@keyframes wind {
+  0%, 60%, 68%, 76%, 84%, 100% { transform: scaleY(1); }
+  64%, 72%, 80% { transform: scaleY(0.15); }
+}
+/* Winding up, right before it opens. */
+.stage[data-state="wind"] .lid { animation: bite 110ms infinite alternate; }
+.stage[data-state="wind"] .key { animation: turn 110ms linear infinite alternate; }
+.stage[data-state="wind"] .set { animation: shake 110ms infinite alternate; }
+@keyframes bite { to { transform: rotate(8deg); } }
+@keyframes turn { to { transform: scaleY(0.15); } }
+@keyframes shake { from { transform: translateX(-1%) rotate(-1deg); } to { transform: translateX(1%) rotate(1deg); } }
+
+/* Open. The lid goes behind whatever comes out. */
+.stage:is([data-state="open"], [data-state="empty"]) .box:not(.front) { z-index: 1; }
+.stage:is([data-state="open"], [data-state="empty"]) .gap { visibility: hidden; }
+.stage:is([data-state="open"], [data-state="empty"]) .lid { transform: rotate(54deg); transition: transform 260ms var(--overshoot); }
+.stage[data-state="open"] .thing { transform: translate(-50%, 0); transition: transform 300ms 90ms var(--overshoot); }
+
+/* Scraps of cracker */
+.scraps { position: absolute; z-index: 5; left: 46%; top: 62%; pointer-events: none; }
+.scraps i { position: absolute; width: var(--w); height: calc(var(--w) * 1.2); background: var(--c); animation: fly 900ms var(--out) forwards; }
+@keyframes fly {
+  0% { transform: translate(-50%, -50%) scale(0); }
+  15% { transform: translate(-50%, -50%) scale(1); }
+  55% { transform: translate(var(--x), var(--y)) rotate(var(--r)); animation-timing-function: ease-in; }
+  100% { transform: translate(calc(var(--x) * 1.3), 90cqh) rotate(calc(var(--r) * 2)); }
+}
+
+/* The words */
+.panel { background: var(--paper); padding: 24px 24px 28px; display: grid; gap: 20px; align-content: center; }
+.words { min-height: 9.4rem; display: grid; align-content: start; gap: 10px; }
+.said { font-size: 1.0625rem; font-weight: 600; line-height: 1.3; text-wrap: pretty; }
+.pun { font: 400 2.125rem/1.06 var(--display); letter-spacing: -0.01em; text-wrap: balance; }
+.pun.held { visibility: hidden; }
+.pun.lands { animation: land 220ms var(--out); }
+@keyframes land { from { transform: translateY(14px); opacity: 0; } }
+.controls { display: flex; gap: 12px; }
+button.primary, button.secondary { min-height: 52px; padding: 0 24px; border-radius: 999px; font: 600 1.0625rem/1 var(--text); cursor: pointer; white-space: nowrap; }
+button.primary { flex: 1; border: 0; background: var(--port); color: var(--paper); }
+button.secondary { border: 2px solid var(--port); background: transparent; color: var(--port); padding: 0 18px; }
+button.primary:active, button.secondary:active { transform: scale(0.97); }
+.note { font-size: 0.8125rem; line-height: 1.35; }
+
+/* The plan */
+.how { background: var(--violet); display: grid; }
+.how-words { padding: 56px 24px 40px; max-width: 40rem; }
+.how h2 { font: 400 2.5rem/1.06 var(--display); letter-spacing: -0.01em; text-wrap: balance; }
+.lede { margin-top: 16px; font-size: 1.1875rem; line-height: 1.4; text-wrap: pretty; }
+.how ol { margin-top: 28px; padding: 0; list-style: none; counter-reset: step; display: grid; gap: 20px; }
+.how li { counter-increment: step; display: grid; grid-template-columns: 3rem 1fr; text-wrap: pretty; }
+.how li::before { content: counter(step); grid-row: span 2; font: 400 2.5rem/0.9 var(--display); }
+.how li b { font-size: 1.1875rem; line-height: 1.2; font-weight: 700; display: block; }
+.how-man { position: relative; background: linear-gradient(var(--violet) 22%, var(--custard) 22%); display: grid; place-items: end center; }
+.how-man img { width: min(88%, 520px); height: auto; display: block; }
+
+footer { background: var(--port); color: var(--paper); padding: 32px 24px 40px; font-size: 0.9375rem; }
+footer p { max-width: 44rem; text-wrap: pretty; }
+
+@media (min-width: 860px) {
+  .hero { --stage-w: 54vw; grid-template: 1fr / 54% 1fr; }
+  .logo { top: 32px; left: 32px; }
+  .logo img { width: 260px; }
+  .set { --h: min(84svh, 58vw); }
+  .panel { padding: 48px clamp(40px, 5vw, 88px); gap: 32px; }
+  .words { min-height: 17rem; align-content: end; gap: 16px; }
+  .said { font-size: 1.3125rem; }
+  .pun { font-size: clamp(2.75rem, 4.6vw, 4.5rem); }
+  button.primary { flex: 0 1 auto; min-width: 220px; }
+  .how { grid-template-columns: 1fr 1fr; }
+  .how-words { padding: 88px clamp(32px, 5vw, 88px); }
+  .how h2 { font-size: 3.5rem; }
+  footer { padding: 40px clamp(32px, 5vw, 88px); }
+}
+@media (max-width: 859px) and (max-height: 720px) {
+  .set { --h: min(46svh, 108vw); }
+  .pun { font-size: 1.75rem; }
+  .words { min-height: 7.6rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
