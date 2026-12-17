@@ -28,8 +28,9 @@ interface Heard {
 }
 
 const split = (text: string) => text.split(/\s+/).filter(Boolean);
-/** It guesses at a full stop, so take that off and show that there's more to come. */
-const unfinished = (text: string) => `${text.replace(/[.,]$/, '')}…`;
+const ended = (text: string) => /[.?!]$/.test(text);
+/** Shows the pun writer that there's more of this sentence to come. */
+const unfinished = (text: string) => (ended(text) ? text : `${text.replace(/,$/, '')}…`);
 const plain = (text: string) => text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 
 /** Keeps the meeting so far, and looks for puns in it as it's said. */
@@ -41,6 +42,7 @@ export class Ears {
   /** The sentence being said, and how many of its words have been asked about or already joked about. */
   private saying = '';
   private askedWords = 0;
+  private askedEnded = false;
   private usedWords = 0;
   /** Everything heard lately and when, to work out how old a quote is. */
   private recent: Heard[] = [];
@@ -58,7 +60,9 @@ export class Ears {
   hearPart(text: string): void {
     this.saying = text;
     this.remember(text);
-    if (split(text).length - this.askedWords >= MORE_WORDS) this.consider();
+    // It usually puts the full stop in when somebody pauses, which is the moment to ask.
+    const more = split(text).length - this.askedWords;
+    if (more >= MORE_WORDS || (ended(text) && (more > 0 || !this.askedEnded))) this.consider();
   }
 
   /** A finished sentence. */
@@ -68,9 +72,10 @@ export class Ears {
     this.remember(text);
     const words = split(text);
     const rest = words.slice(this.usedWords).join(' ');
-    const alreadyAsked = this.askedWords > 0 && words.length <= this.askedWords;
+    const alreadyAsked = this.askedEnded && words.length <= this.askedWords;
     this.saying = '';
     this.askedWords = this.usedWords = 0;
+    this.askedEnded = false;
     if (!rest || alreadyAsked) return;
     this.fresh.push({ text: name + rest, at: this.now() });
     this.consider();
@@ -131,6 +136,7 @@ export class Ears {
     this.asking.add(controller);
     this.fresh = [];
     this.askedWords = inPart ? sayingWords : 0;
+    this.askedEnded = ended(part);
 
     let joke: Joke | null = null;
     try {
@@ -143,7 +149,10 @@ export class Ears {
       if (this.options.isFinal?.(err)) return this.stop();
       this.retryAt = this.now() + RETRY_MS;
       this.fresh = [...lines, ...this.fresh];
-      if (this.transcript.length === turn) this.askedWords = 0;
+      if (this.transcript.length === turn) {
+        this.askedWords = 0;
+        this.askedEnded = false;
+      }
     }
     if (controller.signal.aborted) return;
     this.asking.delete(controller);

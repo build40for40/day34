@@ -64,12 +64,13 @@ describe('Ears', () => {
     const { it: box, asked } = ears([null, null]);
     box.hearPart('we should');
     box.hearPart(LINE);
-    box.hearPart(`${LINE} or`);
+    box.hearPart(`${LINE}.`);
+    box.hearPart(`${LINE}.`);
     await settle();
-    expect(asked.map((request) => request.latest)).toEqual([[`${LINE}…`]]);
+    expect(asked.map((request) => request.latest)).toEqual([[`${LINE}…`], [`${LINE}.`]]);
     box.hear(`${LINE}.`, 'A');
     await settle();
-    expect(asked).toHaveLength(1);
+    expect(asked).toHaveLength(2);
   });
 
   it('asks about the whole sentence when the end is new', async () => {
