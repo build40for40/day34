@@ -2,7 +2,7 @@
   "name": "landing",
   "version": "0.0.0",
   "private": true,
-  "description": "Pundora: the page at /day34/ and the Worker behind /day34/api/*.",
+  "description": "Pundora: the page at pundora.com and the Worker behind /api/*.",
   "type": "module",
   "scripts": {
     "dev": "pnpm wrangler dev",
