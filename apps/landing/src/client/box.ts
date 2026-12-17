@@ -1,5 +1,5 @@
 import type { Joke, Thing } from '../api-types';
-import { crack } from './sound';
+import { chatter, crack } from './sound';
 
 const ALT: Record<Thing, string> = {
   loaf: 'A loaf of bread in a blue paper crown',
@@ -20,6 +20,11 @@ const SCRAPS = ['--port', '--paper', '--custard', '--violet'];
 const SHUT_MS = 220;
 const WIND_MS = 440;
 const HOLD_MS = 620;
+const RATTLE_MS = 500;
+/** In a meeting the quote is up during the rattle, so the pun hardly has to wait. */
+const QUICK_HOLD_MS = 120;
+
+export const THINGS = Object.keys(ALT) as Thing[];
 
 /** `shut` fidgets to be opened, `listen` sits still, and `ready` can't hold it in. */
 export type Pose = 'shut' | 'listen' | 'ready' | 'think';
@@ -87,6 +92,23 @@ export async function open(joke: Joke): Promise<void> {
   for (let t = 0; t < WIND_MS; t += 110) crack(t / 1000, 0.12);
   // Winding up also gives the browser time to put the new thing inside the box before it jumps out.
   await wait(WIND_MS);
+  await jump(joke, HOLD_MS);
+}
+
+/** For a pun in the middle of a meeting: a quick rattle with the quote up, then straight out. */
+export async function burst(joke: Joke): Promise<void> {
+  await shut();
+  thing.src = img(`${joke.thing}.webp`);
+  thing.dataset.name = joke.thing;
+  stage.dataset.state = 'ready';
+  chatter();
+  said.textContent = joke.said;
+  pun.textContent = '';
+  await Promise.all([wait(RATTLE_MS), thing.decode().catch(() => {})]);
+  await jump(joke, QUICK_HOLD_MS);
+}
+
+async function jump(joke: Joke, hold: number): Promise<void> {
   sceneIndex = (sceneIndex + 1) % SCENES.length;
   scene(SCENES[sceneIndex]!);
   thing.alt = ALT[joke.thing];
@@ -97,7 +119,7 @@ export async function open(joke: Joke): Promise<void> {
   pun.classList.remove('lands');
   pun.classList.add('held');
   pun.textContent = joke.pun;
-  await wait(HOLD_MS);
+  await wait(hold);
   pun.classList.remove('held');
   pun.classList.add('lands');
 }

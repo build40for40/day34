@@ -10,6 +10,8 @@ export function buildSttUrl(base: string, { token, sampleRate }: { token: string
   if (!params.has('speech_model')) params.set('speech_model', SPEECH_MODEL);
   if (!params.has('keyterms_prompt')) params.set('keyterms_prompt', JSON.stringify(KEYTERMS));
   if (!params.has('speaker_labels')) params.set('speaker_labels', 'true');
+  // The shortest pause this model will end a sentence on. With speaker labels on it waits 640ms unless told.
+  if (!params.has('min_turn_silence')) params.set('min_turn_silence', '320');
   params.set('encoding', 'pcm_s16le');
   params.set('sample_rate', String(sampleRate));
   params.set('token', token);

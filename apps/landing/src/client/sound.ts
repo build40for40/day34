@@ -29,7 +29,7 @@ export function crack(delay = 0, loudness = 0.35): void {
   source.start(audio.currentTime + delay);
 }
 
-/** Teeth chattering: the box has a pun and wants letting out. */
+/** Teeth chattering: the box has a pun and is about to let it out. */
 export function chatter(): void {
-  for (let i = 0; i < 6; i++) crack(i * 0.11, 0.1);
+  for (let i = 0; i < 4; i++) crack(i * 0.11, 0.1);
 }

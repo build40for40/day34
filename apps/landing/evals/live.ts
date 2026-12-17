@@ -1,6 +1,6 @@
 /**
  * Runs the made-up meeting through the live pun writer, one line at a time, and stops dead at the first refusal.
- * OPENAI_API_KEY=... pnpm --filter landing eval [--one] [--model gpt-6-luna --effort none]
+ * OPENAI_API_KEY=... pnpm --filter landing eval [--one] [--slow] [--model gpt-6-luna --effort none]
  */
 import { LIVE, askLive, toJoke, writeEnding, type Settings } from '../src/writer';
 import { MEETING } from './meeting';
@@ -13,6 +13,7 @@ const has = (name: string) => process.argv.includes(`--${name}`);
 const setting: Settings = {
   model: has('model') ? arg('model')! : LIVE.model,
   effort: has('effort') ? (arg('effort') as Settings['effort']) : LIVE.effort,
+  fast: !has('slow'),
 };
 
 const told: string[] = [];
