@@ -4,7 +4,7 @@ Pundora, the pun app for meeting notes. Part of Day 34 of 40 for 40, built live 
 
 **Which repo is which:** Day 34 made two apps and the names cross over. This repo, `day34`, is Pundora. The `build40for40/pundora` repo is Wrapsody, the group chat recap app, which started out under the Pundora name and keeps its repo name so nobody's checkout breaks. Never rename either to match.
 
-- **Form factor:** TBC.
+- **Form factor:** a web page that listens, at `/day34/`.
 - **Live at:** https://build40for40.com/day34/.
 - **Licence:** MIT (`LICENSE`).
 
@@ -14,7 +14,7 @@ Shared 40 for 40 context, services and rules live in `../AGENTS.md`.
 
 A pnpm workspace, so the day can add artifacts without restructuring.
 
-- `apps/landing`: the landing page, where you open Pundora's box and a pun jumps out. Plain HTML, CSS and JavaScript in `public/day34/`, served as static assets by a Cloudflare Worker named `day34`. The folder is named after the URL path so the files match it.
+- `apps/landing`: the app. `src/client/` is the page (Vite, TypeScript), `public/img/` its pictures, and `src/worker.ts` the Cloudflare Worker `day34` behind `/day34/api/*`. The listening code came from Day 25 (Pineapple).
 - `brand/box.py`: makes the box picture with OpenAI, then cuts it into the lid, base and key the page animates. `brand/box.webp` is the photo it cuts up. The rest of Pundora's brand is in `brand/pundora/` in `build40for40/pundora`.
 - `apps/`, `workers/` and `packages/`: where the day's other apps, Workers and shared code go.
 
@@ -22,7 +22,8 @@ A pnpm workspace, so the day can add artifacts without restructuring.
 
 ## Commands
 
-- `pnpm dev`: the landing page at http://localhost:8787/day34/.
+- `pnpm typecheck` and `pnpm test`: CI runs both.
+- `pnpm dev`: the page at http://localhost:8787/day34/.
 - `pnpm run deploy`: deploy the landing page as the `40for40` wrangler profile. CI does this on every push to `main`.
 - Run wrangler as `pnpm --filter landing wrangler <args>`, never `npx wrangler`.
 
@@ -32,7 +33,15 @@ A pnpm workspace, so the day can add artifacts without restructuring.
 
 ## The page
 
-The eight puns are written by hand, in `PUNS` in `box.js`. The box doesn't listen to anything or call the pun prompt yet, and the page says so. Change that copy when it can.
+It's the product, not a marketing page, and it all fits on one screen with no scrolling.
+
+1. "Start listening" turns on the microphone. `/api/session` hands out an AssemblyAI token, and the browser streams straight to AssemblyAI.
+2. `ears.ts` asks `/api/pun` whenever enough new has been said. The box only rattles once it has a pun, so it opens at once.
+3. "End the meeting" asks `/api/ending` for a pep talk, one last pun and notes to copy. Nothing is stored.
+
+`PUNS` in `wrangler.jsonc` is the switch for everything that calls Claude, and it's off. Claude refused the live prompt on 17 December 2026, and the refusals got two models suspended for the whole organisation, so find the cause with single requests before turning it on. The page also has to stop asking after a refusal. The pun eval (`pnpm --filter landing eval`) only runs by hand.
+
+The eight puns behind "Show me one" are handwritten, in `samples.ts`.
 
 ## The problem
 
@@ -53,9 +62,8 @@ Don't record architecture, design or tech choices here until the team has made t
 - Pundora lives in this repo and Wrapsody stays in `build40for40/pundora`.
 - Both apps share one pun prompt, v0.3 of Nic's: `workers/api/src/prompt-v03.ts` in `build40for40/pundora`. Pundora uses `buildMeetingSystemPrompt()`. Change the pun rules there, never in a copy here.
 - Chilli runs 0 to 3 and defaults to 1.
+- The shared prompt is imported, not copied: `@pundora/api` in `apps/landing/package.json` is the `build40for40/pundora` repo pinned to a commit. Move the pin to pick up a new version.
 
 ## Still open
 
-- Form factor: desktop app, extension, plug-in or web page.
-- Where the meeting notes come from.
-- How this repo calls the shared prompt: through the `pundora-api` Worker, or by importing it.
+- Which model writes the live puns.

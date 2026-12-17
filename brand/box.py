@@ -11,7 +11,7 @@ from PIL import Image, ImageFilter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PHOTO = os.path.join(HERE, "box.webp")
-OUT = os.path.join(HERE, "..", "apps", "landing", "public", "day34", "img")
+OUT = os.path.join(HERE, "..", "apps", "landing", "public", "img")
 PROMPT = (
     "Full colour studio photograph, hard direct light, deadpan product shot, of a Pandora's box that is half antique casket and half giant "
     "wind-up chattering teeth toy: a glossy cobalt blue casket lid on top and cobalt blue base below, a wide grin of enormous white plastic "
