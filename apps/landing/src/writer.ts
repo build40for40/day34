@@ -11,12 +11,16 @@ export interface Settings {
   fast?: boolean;
   /** Claude only. Haiku takes `disabled` and Sonnet takes `between_tools`, and both mean no thinking first. */
   thinking?: 'adaptive' | 'between_tools' | 'disabled';
+  /** Who answers when Claude won't. Without one, a refusal is thrown. */
+  backup?: Settings;
 }
-/** Opus, because Sonnet and Haiku were no quicker and much less funny. To go back to OpenAI: `gpt-6.2-sol`, `low`, `fast`, and 4 below. */
-export const LIVE: Settings = { model: 'claude-opus-5-5', effort: 'low', fast: true };
-export const ENDING: Settings = { model: 'claude-opus-5-5', effort: 'low', fast: true };
-/** The model marks each pun out of five. Anything lower stays in the box. Opus marks hard, and its 3 is OpenAI's 4. */
+/** Opus, because Sonnet and Haiku were no quicker and much less funny. OpenAI steps in when Claude won't answer. */
+export const LIVE: Settings = { model: 'claude-opus-5-5', effort: 'low', fast: true, backup: { model: 'gpt-6.2-sol', effort: 'low', fast: true } };
+export const ENDING: Settings = { model: 'claude-opus-5-5', effort: 'low', fast: true, backup: { model: 'gpt-6.2-sol', effort: 'low', fast: true } };
+/** The model marks each pun out of five. Anything lower stays in the box. Opus marks hard, so its 3 is OpenAI's 4. */
 const FUNNY_ENOUGH = 3;
+const REST_MS = 10 * 60_000;
+const MAX_REFUSALS = 3;
 /** Lines checked together. If one is unsafe, the whole group is left out. */
 const GROUP = 20;
 
@@ -81,8 +85,30 @@ interface Question {
   timeout: number;
 }
 
-function ask(caller: Caller, settings: Settings, question: Question): Promise<Record<string, unknown>> {
-  return settings.model.startsWith('claude') ? askClaude(caller, settings, question) : askOpenAI(caller, settings, question);
+let claudeRefusals: number[] = [];
+
+/** Three refusals close together and Claude gets a rest, because enough of them suspend it for the whole organisation. */
+function claudeIsResting(now = Date.now()): boolean {
+  claudeRefusals = claudeRefusals.filter((at) => now - at < REST_MS);
+  return claudeRefusals.length >= MAX_REFUSALS;
+}
+
+async function ask(caller: Caller, settings: Settings, question: Question): Promise<Record<string, unknown>> {
+  if (!settings.model.startsWith('claude')) return askOpenAI(caller, settings, question);
+  const { backup } = settings;
+  if (!backup || !claudeIsResting()) {
+    try {
+      return await askClaude(caller, settings, question);
+    } catch (err) {
+      const status = (err as { status?: number }).status;
+      const refused = err instanceof RefusalError || status === 403;
+      if (!backup || (!refused && !status)) throw err;
+      if (refused) claudeRefusals.push(Date.now());
+      console.error(`Claude wouldn't write the ${question.name}`, err instanceof RefusalError ? err.message : status);
+    }
+  }
+  const raw = await askOpenAI(caller, backup, question);
+  return typeof raw.funny === 'number' ? { ...raw, funny: raw.funny - 1 } : raw;
 }
 
 async function askClaude(caller: Caller, { model, effort, fast, thinking = 'adaptive' }: Settings, { instructions, input, schema, timeout }: Question) {

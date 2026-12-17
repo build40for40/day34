@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { quoteFrom, toJoke } from './writer';
+import { findPun, quoteFrom, toJoke } from './writer';
 import type { Env } from './env';
 import { ENDING_PROMPT, LIVE_PROMPT } from './prompt';
 import worker from './worker';
@@ -34,7 +34,7 @@ describe('toJoke', () => {
 describe('the prompts', () => {
   // Both of these got the live prompt refused, or risked it.
   it.each([['live', LIVE_PROMPT], ['ending', ENDING_PROMPT]])('%s never asks for working to be written out', (_, prompt) => {
-    expect(prompt).not.toMatch(/`drafts`|on the page|scratchpad/i);
+    expect(prompt).not.toMatch(/`drafts`|on the page|scratchpad|before anything else|backwards|mark each one/i);
     expect(prompt).not.toMatch(/makes you come|sexual meaning/);
     expect(prompt).toContain('**1, dad joke.**');
     expect(prompt).toContain('## Never');
@@ -76,5 +76,28 @@ describe('the Worker', () => {
     }
     expect(fetched).not.toHaveBeenCalled();
     fetched.mockRestore();
+  });
+});
+
+describe('when Claude refuses', () => {
+  it('has OpenAI answer, and rests Claude after three', async () => {
+    const asked: string[] = [];
+    const reply = (body: unknown) => new Response(JSON.stringify(body), { headers: { 'content-type': 'application/json' } });
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    vi.stubGlobal('fetch', async (url: string | URL | Request) => {
+      const { hostname, pathname } = new URL(url instanceof Request ? url.url : url);
+      if (pathname.endsWith('/moderations')) return reply({ results: [{ flagged: false }, { flagged: false }] });
+      asked.push(hostname);
+      if (hostname === 'api.anthropic.com') return reply({ stop_reason: 'refusal', stop_details: { category: 'general_harms' }, content: [] });
+      const text = JSON.stringify({ said: 'the lease is leaking', pun: 'Hardly watertight.', funny: 4, thing: 'man' });
+      return reply({ output: [{ type: 'message', content: [{ type: 'output_text', text, annotations: [] }] }] });
+    });
+    const request = { earlier: [], latest: ['A: the lease is leaking'], told: [] };
+    for (let i = 0; i < 4; i++) {
+      expect((await findPun(request, { openaiKey: 'x', anthropicKey: 'x', visitor: 'x' }))?.pun).toBe('Hardly watertight.');
+    }
+    expect(asked.filter((host) => host === 'api.anthropic.com')).toHaveLength(3);
+    expect(asked.filter((host) => host === 'api.openai.com')).toHaveLength(4);
+    vi.unstubAllGlobals();
   });
 });
