@@ -168,12 +168,12 @@ importers:
 
   apps/landing:
     dependencies:
-      '@anthropic-ai/sdk':
-        specifier: ^1.21.0
-        version: 1.21.0(zod@4.6.7)
       '@pundora/api':
         specifier: github:build40for40/pundora#899f009c1a19c33053d940f1f890c8d82ec5c4b6&path:workers/api
         version: https://codeload.github.com/build40for40/pundora/tar.gz/899f009c1a19c33053d940f1f890c8d82ec5c4b6#path:workers/api
+      openai:
+        specifier: ^7.76.0
+        version: 7.76.0(undici@7.30.2)(ws@8.21.0)(zod@4.6.7)
     devDependencies:
       '@cloudflare/workers-types':
         specifier: ^5.20261214.1
@@ -1190,6 +1190,33 @@ packages:
     resolution: {integrity: sha512-5vvB5+W7ePv+p3uqxi+RcW1XAzLW0/hxt3/4X4Lc4qHudzOhmBiBwOY6DRob4WnanAEGvNcLjF+KNOufrUoEQw==}
     engines: {node: '>=12.20.0'}
 
+  openai@7.76.0:
+    resolution: {integrity: sha512-eZdNlBzrTE0z0Hc98HmSSxd2a+Tlwgwul+IRBgxK6EOXAGwe6FuIPaWyHWo5CVvD3n11Djdl2EOXbrxofqVyqA==}
+    engines: {node: '>=22.0.0'}
+    peerDependencies:
+      '@aws-sdk/credential-provider-node': '>=3.972.0 <4'
+      '@smithy/hash-node': '>=4.3.0 <5'
+      '@smithy/signature-v4': '>=5.4.0 <6'
+      google-auth-library: '>=9.15.1 <12'
+      undici: '>=5 <9'
+      ws: ^8.21.0
+      zod: ^3.25 || ^4.0
+    peerDependenciesMeta:
+      '@aws-sdk/credential-provider-node':
+        optional: true
+      '@smithy/hash-node':
+        optional: true
+      '@smithy/signature-v4':
+        optional: true
+      google-auth-library:
+        optional: true
+      undici:
+        optional: true
+      ws:
+        optional: true
+      zod:
+        optional: true
+
   path-to-regexp@6.3.0:
     resolution: {integrity: sha512-Yhpw4T9C6hPpgPeA28us07OJeqZ5EzQTkbfwuhsUg0c237RomFoETJgmp2sa3F/41gfLE6G5cqcYwznmeEeOlQ==}
 
@@ -2122,6 +2149,12 @@ snapshots:
       whatwg-url: 5.0.0
 
   obug@3.0.0: {}
+
+  openai@7.76.0(undici@7.30.2)(ws@8.21.0)(zod@4.6.7):
+    optionalDependencies:
+      undici: 7.30.2
+      ws: 8.21.0
+      zod: 4.6.7
 
   path-to-regexp@6.3.0: {}
 

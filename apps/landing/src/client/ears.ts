@@ -13,6 +13,8 @@ export interface EarsOptions {
   ask(request: PunRequest, signal: AbortSignal): Promise<Joke | null>;
   /** A pun is ready. Nothing more is asked until `ready` is called. */
   onJoke(joke: Joke): void;
+  /** True for a failure that asking again can't fix, so the box only listens from then on. */
+  isFinal?(err: unknown): boolean;
   now?(): number;
 }
 
@@ -23,6 +25,7 @@ export class Ears {
   private asked = 0;
   private asking: AbortController | null = null;
   private waiting = false;
+  private quiet = false;
   private retryAt = 0;
   private readonly now: () => number;
 
@@ -48,7 +51,7 @@ export class Ears {
   }
 
   private async consider(): Promise<void> {
-    if (this.waiting || this.asking || this.now() < this.retryAt) return;
+    if (this.quiet || this.waiting || this.asking || this.now() < this.retryAt) return;
     const from = Math.max(this.asked, this.transcript.length - LATEST_LINES);
     const latest = this.transcript.slice(from);
     if (latest.join(' ').split(/\s+/).filter(Boolean).length < MIN_WORDS) return;
@@ -64,7 +67,8 @@ export class Ears {
         controller.signal,
       );
       this.asked = upTo;
-    } catch {
+    } catch (err) {
+      if (this.options.isFinal?.(err)) this.quiet = true;
       this.retryAt = this.now() + RETRY_MS;
     }
     this.asking = null;

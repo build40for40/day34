@@ -1,0 +1,63 @@
+import { PUN_CORE_V03, buildMeetingSystemPrompt } from '@pundora/api/src/prompt-v03.ts';
+
+/**
+ * The shared pun rules, fitted to a box that answers as people talk. How to write a pun is never changed here:
+ * do that in build40for40/pundora and move the pin.
+ *
+ * Two things are taken out:
+ * - Writing every draft into the answer. Claude refused the version that did 42 times out of 50. Its docs say it declines
+ *   prompts that want the working written out, so that's the likely cause, though we never saw the stated reason.
+ * - The chilli levels we don't use, so the spicier examples aren't sent with every line of a meeting.
+ */
+function swap(text: string, pattern: RegExp, replacement: string): string {
+  if (!pattern.test(text)) throw new Error(`The shared prompt has changed, so ${pattern} no longer matches.`);
+  return text.replace(pattern, () => replacement);
+}
+
+const level1 = PUN_CORE_V03.match(/^- \*\*1, dad joke\.\*\*.*$/m)?.[0] ?? '';
+
+let core = swap(PUN_CORE_V03, /## How spicy\n[\s\S]*?(?=\n## )/, `## How spicy\n\nThis room ordered chilli 1.\n\n${level1}\n`);
+core = swap(core, /1\. \*\*Write a lot, on the page\.\*\*[\s\S]*?(?=Use a different pun word each time\.)/, '1. **Consider plenty.** Never settle for the first idea. ');
+export const LIVE_CORE = core;
+
+const THINGS_NOTE = `\`thing\` is the photo that jumps out with the pun. Pick the one the pun is about, and only when it really fits:
+- loaf: a loaf of bread. Dough, baking, rising, loafing, crust, money as bread
+- owl: a barn owl. Night, wisdom, hooting
+- pint: a pint of beer. Pubs, drinking, rounds, points
+- hands: two hands pulling a paper cracker apart. Pulling, snapping, sharing
+- ginger: a gingerbread man with a bitten leg. Biscuits, legs, running, being bitten
+- wave: a doorman waving. Hello, goodbye, waves, doors
+- thumb: a giant thumb. Thumbs, rules, approval
+- man: a man laughing. Use him when nothing above fits
+- woman: a woman groaning into her hand. Use her when nothing above fits and the pun is a real groaner`;
+
+export const LIVE_PROMPT = `${LIVE_CORE}
+
+## You are listening to a meeting as it happens
+
+Everybody in the room has turned you on and knows you are there. Lines arrive typed by software, so expect misheard words, and never build a pun on something that looks like a mistake. \`<latest>\` is what was just said. \`<earlier>\` came before it and is there for second meanings and callbacks. \`<told>\` is what you have already said, so do not use those pun words again.
+
+You are a box on the table. When you have a pun you rattle, and somebody opens you. The pun answers one line in \`<latest>\`, and the room has to get it at once. Most of the time there is nothing good, and then \`pun\` is an empty string. A box that opens for a weak pun is worse than one that stays shut. If the subject is closed, return an empty string.
+
+- \`said\`: the words your pun answers, copied exactly from one line in \`<latest>\`, 14 words or fewer. It has to show why the pun works.
+- \`pun\`: the line, or an empty string.
+- \`funny\`: 1 to 5. Be strict. 3 is a polite smile, 4 gets a groan out loud, 5 gets repeated later.
+- ${THINGS_NOTE}`;
+
+const ending = swap(
+  buildMeetingSystemPrompt().match(/### The ending\n[\s\S]*?(?=\n### Output)/)?.[0] ?? '',
+  /take the single funniest draft about/,
+  'take the single funniest line about',
+);
+
+export const ENDING_PROMPT = `${LIVE_CORE}
+
+## The meeting has finished
+
+The transcript was typed by software, so expect misheard words, and never build a pun on something that looks like a mistake. The puns in \`<told>\` have been used, so do not use those pun words again.
+
+${ending}
+
+Use an empty string for \`final_pun\` if nothing is good enough. The pep talk is 45 words or fewer, and it stops before the final pun, which is shown under it.
+
+- ${THINGS_NOTE}`;

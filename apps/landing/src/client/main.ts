@@ -1,6 +1,6 @@
 import './style.css';
 import type { EndingResponse, Joke } from '../api-types';
-import { requestEnding, requestPun, startSession } from './api';
+import { Refused, requestEnding, requestPun, startSession } from './api';
 import { ListeningError, primeAudio, startListening, type Listening } from './audio';
 import { $, open, pose, preload, say } from './box';
 import { Ears, STALE_MS } from './ears';
@@ -10,7 +10,7 @@ import { chatter, soundOn, toggleSound } from './sound';
 /** How long a pun stays up before the box shuts itself and listens again. */
 const SHOW_MS = 14_000;
 const HEARD_CHARS = 90;
-const PRIVACY = "AssemblyAI types up what it hears. We don't save any of it.";
+const PRIVACY = "AssemblyAI types up what it hears and OpenAI writes the puns. We don't save any of it.";
 
 const primary = $<HTMLButtonElement>('primary');
 const secondary = $<HTMLButtonElement>('secondary');
@@ -73,6 +73,7 @@ async function listen(): Promise<void> {
   const box = new Ears({
     ask: async (request, signal) => (await requestPun(request, signal)).joke,
     onJoke: (joke) => rattle(joke),
+    isFinal: (err) => err instanceof Refused,
   });
   try {
     const session = await startListening({
