@@ -25,6 +25,9 @@ a { color: inherit; text-underline-offset: 3px; }
 a:focus-visible, button:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
 button.primary:focus-visible { outline-color: var(--port); }
 
+/* Shrikhand's own kerning pulls a d right into the next o or e, so it's off, with a touch of space added back. */
+.pun, .how h2 { font-kerning: none; letter-spacing: 0.02em; }
+
 /* The hero */
 .hero { --stage-w: 100vw; min-height: 100svh; display: grid; grid-template-rows: minmax(320px, 1fr) auto; }
 .stage { position: relative; overflow: hidden; background: var(--bg); display: grid; justify-items: center; align-items: end; }
@@ -93,7 +96,7 @@ button.primary:focus-visible { outline-color: var(--port); }
 .panel { background: var(--paper); padding: 24px 24px 28px; display: grid; gap: 20px; align-content: center; }
 .words { min-height: 9.4rem; display: grid; align-content: start; gap: 10px; }
 .said { font-size: 1.0625rem; font-weight: 600; line-height: 1.3; text-wrap: pretty; }
-.pun { font: 400 2.125rem/1.06 var(--display); letter-spacing: -0.01em; text-wrap: balance; }
+.pun { font: 400 2.125rem/1.06 var(--display); text-wrap: balance; }
 .pun.held { visibility: hidden; }
 .pun.lands { animation: land 220ms var(--out); }
 @keyframes land { from { transform: translateY(14px); opacity: 0; } }
@@ -107,7 +110,7 @@ button.primary:active, button.secondary:active { transform: scale(0.97); }
 /* The plan */
 .how { background: var(--violet); display: grid; }
 .how-words { padding: 56px 24px 40px; max-width: 40rem; }
-.how h2 { font: 400 2.5rem/1.06 var(--display); letter-spacing: -0.01em; text-wrap: balance; }
+.how h2 { font: 400 2.5rem/1.06 var(--display); text-wrap: balance; }
 .lede { margin-top: 16px; font-size: 1.1875rem; line-height: 1.4; text-wrap: pretty; }
 .how ol { margin-top: 28px; padding: 0; list-style: none; counter-reset: step; display: grid; gap: 20px; }
 .how li { counter-increment: step; display: grid; grid-template-columns: 3rem 1fr; text-wrap: pretty; }
