@@ -1,6 +1,6 @@
 # Pundora
 
-Pundora, the pun app for meeting notes. Part of Day 34 of 40 for 40, built live on Twitch on Thursday 17 December 2026, a guest day with Nic, author of The Equity Estate. The problem is "Life needs more terrible puns". Work is tracked on the Superthread `day34` board, and the brief is the "Day 34 - plan & brief" page.
+Pundora, the pun app for meeting notes. Day 36 of 40 for 40. It was built early, on Day 34 (Thursday 17 December 2026), a guest day with Nic, author of The Equity Estate. The problem is "Life needs more terrible puns". Work is tracked on the Superthread `day34` board, and the brief is the "Day 34 - plan & brief" page.
 
 **Which repo is which:** Day 34 made two apps and the names cross over. This repo, `day34`, is Pundora. The `build40for40/pundora` repo is Wrapsody, the group chat recap app, which started out under the Pundora name and keeps its repo name so nobody's checkout breaks. Never rename either to match.
 

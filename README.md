@@ -1,6 +1,6 @@
 # Pundora
 
-A 40 for 40 app: terrible puns for your meeting notes. Day 34 of [40 for 40](https://build40for40.com), built live on Twitch from London.
+A 40 for 40 app: terrible puns for your meeting notes. Day 36 of [40 for 40](https://build40for40.com), built on Day 34 in London.
 
 ## Develop
 
