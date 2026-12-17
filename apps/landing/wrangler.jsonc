@@ -11,7 +11,7 @@
   },
   "assets": {
     "directory": "./dist",
-    "run_worker_first": ["/day34/api/*"]
+    "run_worker_first": ["/api/*"]
   },
   // "true" lets the box ask Claude for puns. Off since 17 December 2026, until we know why Claude refused the live prompt:
   // repeated refusals suspend the model for every app that shares the key.
@@ -22,8 +22,8 @@
     { "name": "PUN_LIMITER", "namespace_id": "3402", "simple": { "limit": 30, "period": 60 } }
   ],
   "routes": [
-    { "pattern": "build40for40.com/day34", "zone_name": "build40for40.com" },
-    { "pattern": "build40for40.com/day34/*", "zone_name": "build40for40.com" }
+    { "pattern": "pundora.com", "custom_domain": true },
+    { "pattern": "www.pundora.com", "custom_domain": true }
   ],
   "workers_dev": true,
   "preview_urls": true,

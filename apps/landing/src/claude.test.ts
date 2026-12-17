@@ -34,7 +34,7 @@ describe('the Worker', () => {
   const deny = { limit: async () => ({ success: false }) } as unknown as RateLimit;
   const call = (path: string, body?: unknown, env: Partial<Env> = {}) =>
     worker.fetch(
-      new Request(`https://example.com/day34/api/${path}`, body === undefined ? {} : { method: 'POST', body: JSON.stringify(body) }) as never,
+      new Request(`https://example.com/api/${path}`, body === undefined ? {} : { method: 'POST', body: JSON.stringify(body) }) as never,
       { SESSION_LIMITER: allow, PUN_LIMITER: allow, ...env },
     );
   const said = { earlier: [], latest: ['A: hello'], told: [] };

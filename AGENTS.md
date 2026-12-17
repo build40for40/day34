@@ -4,8 +4,8 @@ Pundora, the pun app for meeting notes. Part of Day 34 of 40 for 40, built live 
 
 **Which repo is which:** Day 34 made two apps and the names cross over. This repo, `day34`, is Pundora. The `build40for40/pundora` repo is Wrapsody, the group chat recap app, which started out under the Pundora name and keeps its repo name so nobody's checkout breaks. Never rename either to match.
 
-- **Form factor:** a web page that listens, at `/day34/`.
-- **Live at:** https://build40for40.com/day34/.
+- **Form factor:** a web page that listens, at `pundora.com`.
+- **Live at:** https://pundora.com/.
 - **Licence:** MIT (`LICENSE`).
 
 Shared 40 for 40 context, services and rules live in `../AGENTS.md`.
@@ -14,7 +14,7 @@ Shared 40 for 40 context, services and rules live in `../AGENTS.md`.
 
 A pnpm workspace, so the day can add artifacts without restructuring.
 
-- `apps/landing`: the app. `src/client/` is the page (Vite, TypeScript), `public/img/` its pictures, and `src/worker.ts` the Cloudflare Worker `day34` behind `/day34/api/*`. The listening code came from Day 25 (Pineapple).
+- `apps/landing`: the app. `src/client/` is the page (Vite, TypeScript), `public/img/` its pictures, and `src/worker.ts` the Cloudflare Worker `day34` behind `/api/*`. The listening code came from Day 25 (Pineapple).
 - `brand/box.py`: makes the box picture with OpenAI, then cuts it into the lid, base and key the page animates. `brand/box.webp` is the photo it cuts up. The rest of Pundora's brand is in `brand/pundora/` in `build40for40/pundora`.
 - `apps/`, `workers/` and `packages/`: where the day's other apps, Workers and shared code go.
 
@@ -23,7 +23,7 @@ A pnpm workspace, so the day can add artifacts without restructuring.
 ## Commands
 
 - `pnpm typecheck` and `pnpm test`: CI runs both.
-- `pnpm dev`: the page at http://localhost:8787/day34/.
+- `pnpm dev`: the page at http://localhost:8787/.
 - `pnpm run deploy`: deploy the landing page as the `40for40` wrangler profile. CI does this on every push to `main`.
 - Run wrangler as `pnpm --filter landing wrangler <args>`, never `npx wrangler`.
 

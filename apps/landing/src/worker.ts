@@ -7,9 +7,9 @@ import { session } from './routes/session';
 type Route = (request: Request, env: Env) => Promise<Response>;
 
 const routes: Record<string, Route> = {
-  '/day34/api/session': session,
-  '/day34/api/pun': pun,
-  '/day34/api/ending': ending,
+  '/api/session': session,
+  '/api/pun': pun,
+  '/api/ending': ending,
 };
 
 export default {

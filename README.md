@@ -6,12 +6,12 @@ A 40 for 40 app: terrible puns for your meeting notes. Day 34 of [40 for 40](htt
 
 ```sh
 pnpm install
-pnpm dev        # the landing page, at http://localhost:8787/day34/
+pnpm dev        # the landing page, at http://localhost:8787/
 ```
 
 ## Deploy
 
-Live at https://build40for40.com/day34/. Merging to `main` deploys it, and every pull request gets a preview link in a comment.
+Live at https://pundora.com/. Merging to `main` deploys it, and every pull request gets a preview link in a comment.
 
 ## Licence
 

@@ -209,7 +209,7 @@ function notes(ending: EndingResponse, told: string[]): string {
     'The last word',
     [ending.pepTalk, ending.finalPun].filter(Boolean).join(' '),
     '',
-    'From Pundora, https://build40for40.com/day34/',
+    'From Pundora, https://pundora.com/',
   ].join('\n');
 }
 
