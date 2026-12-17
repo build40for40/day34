@@ -1,6 +1,7 @@
 import type { SessionResponse } from '../api-types';
 import type { Env } from '../env';
 import { error, json, readJson } from '../http';
+import { punsOn } from '../lines';
 
 const MAX_BODY_BYTES = 1024;
 const TOKEN_URL = 'https://token.assemblyai.com/v1/token';
@@ -56,5 +57,6 @@ export async function session(request: Request, env: Env): Promise<Response> {
     token,
     maxSessionSeconds: MAX_SESSION_SECONDS,
     websocketUrl: `${STREAM_URL}?${params}`,
+    puns: punsOn(env),
   } satisfies SessionResponse);
 }

@@ -17,7 +17,10 @@ export async function limit(limiter: RateLimit, request: Request): Promise<void>
   if (!success) throw new HttpError(429, 'Slow down a bit. Try again in a minute.');
 }
 
+export const punsOn = (env: Env) => env.PUNS === 'true';
+
 export function claudeKey(env: Env): string {
+  if (!punsOn(env)) throw new HttpError(503, 'The puns are switched off for a bit.');
   if (!env.ANTHROPIC_API_KEY) throw new HttpError(503, "The pun writer isn't set up yet.");
   return env.ANTHROPIC_API_KEY;
 }

@@ -13,6 +13,9 @@
     "directory": "./dist",
     "run_worker_first": ["/day34/api/*"]
   },
+  // "true" lets the box ask Claude for puns. Off since 17 December 2026, until we know why Claude refused the live prompt:
+  // repeated refusals suspend the model for every app that shares the key.
+  "vars": { "PUNS": "false" },
   // Both are per visitor. A lively meeting asks for a pun about ten times a minute.
   "ratelimits": [
     { "name": "SESSION_LIMITER", "namespace_id": "3401", "simple": { "limit": 5, "period": 60 } },

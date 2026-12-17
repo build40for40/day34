@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { quoteFrom, toJoke } from './claude';
 import type { Env } from './env';
 import worker from './worker';
@@ -53,6 +53,16 @@ describe('the Worker', () => {
   });
 
   it('limits each visitor', async () => {
-    expect((await call('pun', said, { ANTHROPIC_API_KEY: 'x', PUN_LIMITER: deny })).status).toBe(429);
+    expect((await call('pun', said, { ANTHROPIC_API_KEY: 'x', PUNS: 'true', PUN_LIMITER: deny })).status).toBe(429);
+  });
+
+  it('never calls Claude while the puns are off', async () => {
+    const fetched = vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('called'));
+    for (const PUNS of [undefined, 'false']) {
+      expect((await call('pun', said, { ANTHROPIC_API_KEY: 'x', PUNS })).status).toBe(503);
+      expect((await call('ending', { transcript: ['A: hello'], told: [] }, { ANTHROPIC_API_KEY: 'x', PUNS })).status).toBe(503);
+    }
+    expect(fetched).not.toHaveBeenCalled();
+    fetched.mockRestore();
   });
 });

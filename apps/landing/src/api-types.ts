@@ -8,6 +8,8 @@ export interface SessionResponse {
   token: string;
   maxSessionSeconds: number;
   websocketUrl: string;
+  /** False while the box can listen but can't write puns. */
+  puns: boolean;
 }
 
 /** The brand's cut-outs that can jump out of the box. `man` and `woman` are for when nothing else fits. */

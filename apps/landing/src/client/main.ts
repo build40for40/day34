@@ -10,7 +10,7 @@ import { chatter, soundOn, toggleSound } from './sound';
 /** How long a pun stays up before the box shuts itself and listens again. */
 const SHOW_MS = 14_000;
 const HEARD_CHARS = 90;
-const PRIVACY = "AssemblyAI types up what it hears and Claude finds the puns. We don't save any of it.";
+const PRIVACY = "AssemblyAI types up what it hears. We don't save any of it.";
 
 const primary = $<HTMLButtonElement>('primary');
 const secondary = $<HTMLButtonElement>('secondary');
@@ -24,6 +24,7 @@ interface Action {
 let listening: Listening | null = null;
 let ears: Ears | null = null;
 let timer: ReturnType<typeof setTimeout> | undefined;
+let puns = true;
 let sample = 0;
 /** Bumped whenever the screen changes hands, so slow work can tell it has been overtaken. */
 let turn = 0;
@@ -76,7 +77,9 @@ async function listen(): Promise<void> {
   try {
     const session = await startListening({
       connect: async () => {
-        const { token, websocketUrl } = await startSession();
+        const { token, websocketUrl, puns: writing } = await startSession();
+        puns = writing;
+        if (!puns) box.stop();
         return { token, wsUrl: websocketUrl };
       },
       onUtterance: ({ text }, speaker) => {
@@ -105,8 +108,13 @@ function allEars(): void {
   turn++;
   clearTimeout(timer);
   void pose('listen');
-  say("Carry on. It'll rattle when it's got one.", "It's all ears.");
-  buttons(null, end);
+  if (puns) {
+    say("Carry on. It'll rattle when it's got one.", "It's all ears.");
+    buttons(null, end);
+  } else {
+    say("It can hear you, but it can't make puns yet. We're fixing that now.", "It's all ears.");
+    buttons(null, { label: 'Stop listening', run: reset });
+  }
 }
 
 function rattle(joke: Joke): void {
@@ -145,7 +153,7 @@ function stumble(error: ListeningError): void {
   say(error.message, error.resumable ? "It's gone a bit deaf." : "That's all it heard.");
   if (error.resumable) {
     buttons({ label: 'Carry on', run: () => listening?.resume().then(() => { allEars(); ears?.ready(); }, () => {}) }, end);
-  } else if (ears?.transcript.length) {
+  } else if (puns && ears?.transcript.length) {
     buttons({ label: 'Get the last word', run: finish }, { label: 'Start again', run: reset });
   } else {
     reset();
