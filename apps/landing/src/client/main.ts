@@ -10,7 +10,7 @@ import { chatter, soundOn, toggleSound } from './sound';
 /** How long a pun stays up before the box shuts itself and listens again. */
 const SHOW_MS = 14_000;
 const HEARD_CHARS = 90;
-const PRIVACY = 'It listens through your microphone. AssemblyAI types it up, Claude finds the puns and nothing is saved.';
+const PRIVACY = "AssemblyAI types up what it hears and Claude finds the puns. We don't save any of it.";
 
 const primary = $<HTMLButtonElement>('primary');
 const secondary = $<HTMLButtonElement>('secondary');
@@ -181,7 +181,7 @@ async function finish(): Promise<void> {
     if (mine !== turn) return;
     await open({ said: ending.pepTalk, pun: ending.finalPun ?? "That's your lot.", thing: ending.thing });
     ears = null;
-    note.textContent = 'The summary, the pep talk and every pun. Copy them now, because nothing is saved.';
+    note.textContent = "The summary, the pep talk and every pun. Copy them now, because we don't save them.";
     buttons({ label: 'Copy the notes', run: () => copy(notes(ending, box.told)) }, { label: 'Start again', run: reset });
   } catch (err) {
     if (mine !== turn) return;
