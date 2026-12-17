@@ -2,7 +2,7 @@
  * Runs the made-up meeting through the live pun writer and prints what it found and how long it took.
  * ANTHROPIC_API_KEY=... pnpm --filter landing eval [--compare]
  */
-import { LIVE, askLive, toJoke, writeEnding, type LiveSettings } from '../src/claude';
+import { LIVE, RefusalError, askLive, toJoke, writeEnding, type LiveSettings } from '../src/claude';
 import { MEETING } from './meeting';
 
 const key = process.env.ANTHROPIC_API_KEY;
@@ -33,6 +33,7 @@ for (const setting of settings) {
       if (joke) told.push(joke.pun);
       console.log(`${(ms / 1000).toFixed(1)}s ${joke ? 'OPENS' : 'shut '} [${raw.funny}] "${raw.said}" -> ${raw.pun || '(nothing)'} (${raw.thing})`);
     } catch (err) {
+      if (err instanceof RefusalError) throw err;
       console.log(`failed: ${err instanceof Error ? `${err.name} ${err.message}` : err}`);
     }
   }
@@ -46,6 +47,7 @@ for (const model of process.argv.includes('--compare') ? ['claude-sonnet-5-5', '
     const ending = await writeEnding({ transcript: MEETING.flat(), told: [] }, key, model);
     console.log(`\n## Ending ${model ?? ''} ${((performance.now() - started) / 1000).toFixed(1)}s\n${JSON.stringify(ending, null, 2)}`);
   } catch (err) {
+    if (err instanceof RefusalError) throw err;
     console.log(`\n## Ending ${model ?? ''} failed: ${err instanceof Error ? `${err.name} ${err.message}` : err}`);
   }
 }

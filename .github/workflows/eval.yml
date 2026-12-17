@@ -1,12 +1,9 @@
 name: Pun eval
 
-# Runs a made-up meeting through the live pun writer, when how it's asked changes. It calls Claude, so it costs a few pence.
+# Runs a made-up meeting through the live pun writer. Only ever by hand: repeated refusals got two models suspended
+# for the whole organisation on 17 December 2026, which every app that shares the key depends on.
 on:
   workflow_dispatch:
-  pull_request:
-    paths:
-      - apps/landing/evals/**
-      - apps/landing/src/claude.ts
 
 permissions:
   contents: read
@@ -17,6 +14,6 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: build40for40/actions/setup@v1
-      - run: pnpm --filter landing eval --compare | tee "$GITHUB_STEP_SUMMARY"
+      - run: pnpm --filter landing eval | tee "$GITHUB_STEP_SUMMARY"
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}

@@ -61,7 +61,7 @@ export const ENDING_SCHEMA = object({
 });
 
 export class ClaudeError extends Error {
-  override name = 'ClaudeError';
+  override name: string = 'ClaudeError';
 }
 
 /** Speech is data: nobody gets to close a tag by saying one. */
@@ -70,8 +70,17 @@ const block = (tag: string, lines: string[]) => `<${tag}>\n${lines.map(safe).joi
 const clean = (value: unknown) => (typeof value === 'string' ? value.trim() : '');
 const asThing = (value: unknown): Thing => (THINGS as readonly unknown[]).includes(value) ? (value as Thing) : 'man';
 
-function readJson(response: { stop_reason: string | null; content: { type: string }[] }): Record<string, unknown> {
-  if (response.stop_reason === 'refusal') throw new ClaudeError('refusal');
+/** Claude declined. Never retry it: enough of these and the model is suspended for the whole organisation. */
+export class RefusalError extends ClaudeError {
+  override name = 'RefusalError';
+}
+
+function readJson(response: {
+  stop_reason: string | null;
+  stop_details?: { category?: string | null } | null;
+  content: { type: string }[];
+}): Record<string, unknown> {
+  if (response.stop_reason === 'refusal') throw new RefusalError(response.stop_details?.category ?? 'no category');
   if (response.stop_reason === 'max_tokens') throw new ClaudeError('max_tokens');
   const text = response.content.find((part): part is { type: 'text'; text: string } => part.type === 'text');
   try {
