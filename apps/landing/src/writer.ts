@@ -70,14 +70,17 @@ async function areSafe(client: OpenAI, texts: string[]): Promise<boolean[]> {
 async function ask(client: OpenAI, caller: Caller, { model, effort, fast }: Settings, instructions: string, input: string, name: string, schema: Record<string, unknown>) {
   const response = await client.responses.create({
     model,
-    instructions,
-    input,
+    // First in the input rather than in `instructions`, which this model never caches. Cached, they cost a twentieth.
+    input: [
+      { role: 'developer', content: [{ type: 'input_text', text: instructions, prompt_cache_breakpoint: { mode: 'explicit' } }] },
+      { role: 'user', content: input },
+    ],
+    prompt_cache_options: { mode: 'explicit' },
     reasoning: { effort },
     text: { format: { type: 'json_schema', name, schema, strict: true } },
     max_output_tokens: 8000,
     store: false,
     service_tier: fast ? 'priority' : 'default',
-    prompt_cache_key: `pundora-${name}`,
     safety_identifier: caller.visitor,
   });
   const refused = response.output.some((item) => item.type === 'message' && item.content.some((part) => part.type === 'refusal'));

@@ -66,7 +66,7 @@ describe('Ears', () => {
     box.hearPart(LINE);
     box.hearPart(`${LINE} or`);
     await settle();
-    expect(asked.map((request) => request.latest)).toEqual([[LINE]]);
+    expect(asked.map((request) => request.latest)).toEqual([[`${LINE}…`]]);
     box.hear(`${LINE}.`, 'A');
     await settle();
     expect(asked).toHaveLength(1);
@@ -90,6 +90,17 @@ describe('Ears', () => {
     box.hear(`${QUOTED} and then we should all go out for lunch`, 'A');
     await settle();
     expect(asked[1]?.latest).toEqual(['A: and then we should all go out for lunch']);
+  });
+
+  it('drops a pun about half a sentence once the rest has been said', async () => {
+    const onJoke = vi.fn();
+    const answers: ((joke: Joke | null) => void)[] = [];
+    const box = new Ears({ onJoke, now: () => 0, ask: () => new Promise((done) => answers.push(done)) });
+    box.hearPart('I think that there is a leak in the roof.');
+    box.hearPart('I think that there is a leak in the roof garden');
+    answers[0]!(joke);
+    await settle();
+    expect(onJoke).not.toHaveBeenCalled();
   });
 
   it('drops a pun about something said more than five seconds ago', async () => {

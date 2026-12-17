@@ -6,8 +6,8 @@ const MIN_WORDS = 7;
 const MORE_WORDS = 4;
 const EARLIER_LINES = 40;
 const LATEST_LINES = 12;
-/** Asking starts while people are still talking, so a second question can overtake a slow first one. */
-const MAX_ASKING = 2;
+/** Asking starts while people are still talking, so a new question can overtake a slow first one. */
+const MAX_ASKING = 3;
 /** A pun about something said longer ago than this has missed its moment. */
 export const FRESH_MS = 5_000;
 /** After a failure, so a broken pun writer isn't asked again on every line. */
@@ -28,6 +28,8 @@ interface Heard {
 }
 
 const split = (text: string) => text.split(/\s+/).filter(Boolean);
+/** It guesses at a full stop, so take that off and show that there's more to come. */
+const unfinished = (text: string) => `${text.replace(/[.,]$/, '')}…`;
 const plain = (text: string) => text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 
 /** Keeps the meeting so far, and looks for puns in it as it's said. */
@@ -103,11 +105,18 @@ export class Ears {
     return this.now() - (this.recent.find(({ text }) => text.includes(words))?.at ?? asked);
   }
 
+  /** True when the sentence carried on after the quote, so the pun answers something nobody said. */
+  private cutOff(quote: string, part: string): boolean {
+    const words = plain(quote);
+    if (!part || !plain(part).endsWith(words)) return false;
+    return !this.recent.findLast(({ text }) => text.includes(words))?.text.endsWith(words);
+  }
+
   private consider(): void {
     if (this.stopped || this.waiting || this.asking.size >= MAX_ASKING || this.now() < this.retryAt) return;
     const part = split(this.saying).slice(this.usedWords).join(' ');
     const lines = this.fresh.slice(-LATEST_LINES);
-    const latest = [...lines.map(({ text }) => text), ...(part ? [part] : [])];
+    const latest = [...lines.map(({ text }) => text), ...(part ? [unfinished(part)] : [])];
     if (split(latest.join(' ')).length < MIN_WORDS) return;
     void this.ask(latest, this.fresh, split(this.saying).length);
   }
@@ -116,7 +125,8 @@ export class Ears {
     const controller = new AbortController();
     const asked = this.now();
     const before = this.transcript.length - lines.length;
-    const inPart = this.saying !== '';
+    const part = this.saying;
+    const inPart = part !== '';
     const turn = this.transcript.length;
     this.asking.add(controller);
     this.fresh = [];
@@ -138,7 +148,7 @@ export class Ears {
     if (controller.signal.aborted) return;
     this.asking.delete(controller);
 
-    if (joke && this.age(joke.said, asked) < FRESH_MS) {
+    if (joke && this.age(joke.said, asked) < FRESH_MS && !this.cutOff(joke.said, part)) {
       this.waiting = true;
       this.told.push(joke.pun);
       // Whatever is left of this sentence can still be funny, but not the part that just was.
